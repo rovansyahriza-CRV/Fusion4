@@ -2213,7 +2213,7 @@ async function submitPinInti() {
               <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
                 Pantau status & stok material semua proyek SMMS-BIMA
               </div>
-              <a href="https://rovansyahriza-crv.github.io/SMMS-BIMA/monitoring.html" target="_blank" style="display:block; text-align:center; padding:9px; font-size:12px; font-weight:700; border-radius:8px; background:#475569; color:#fff; text-decoration:none;">
+              <a href="https://smms.fusion4app.com/monitoring.html" target="_blank" style="display:block; text-align:center; padding:9px; font-size:12px; font-weight:700; border-radius:8px; background:#475569; color:#fff; text-decoration:none;">
                 Buka Monitoring
               </a>
             `;
@@ -2663,7 +2663,7 @@ async function submitPinInti() {
   }
 
   async function sendRfqApprovalEmail(extra) {
-    const link = 'https://rovansyahriza-crv.github.io/SMMS-BIMA/rfq-confirm.html?rfq=' + extra.rfqid + '&vendor=' + extra.vendorid;
+    const link = 'https://smms.fusion4app.com/rfq-confirm.html?rfq=' + extra.rfqid + '&vendor=' + extra.vendorid;
     const approver = (window.currentBadgeData && window.currentBadgeData.nama) || 'Direktur';
 
     // 1. Kirim ke Vendor Terpilih
@@ -3062,7 +3062,7 @@ async function submitPinInti() {
   const docLabel = poHeader.doctype === 'SO' ? 'SERVICE ORDER' : 'PURCHASE ORDER';
   const vendorName = vendorInfo ? vendorInfo.VendorName : (poHeader.vendorname || '-');
 
-  const validationUrl = `https://rovansyahriza-crv.github.io/SMMS-BIMA/po-validate.html?doc=${encodeURIComponent(poHeader.docnumber)}&total=${Math.round(Number(poHeader.totalamount) || 0)}`;
+  const validationUrl = `https://smms.fusion4app.com/po-validate.html?doc=${encodeURIComponent(poHeader.docnumber)}&total=${Math.round(Number(poHeader.totalamount) || 0)}`;
   const qrDataUrl = await generateQrDataUrl(validationUrl, 200);
 
   // Letterhead

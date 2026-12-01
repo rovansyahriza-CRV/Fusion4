@@ -145,7 +145,7 @@ async function generatePoPdfBase64(poHeader, vendorInfo, termData, items) {
   const docLabel = poHeader.doctype === 'SO' ? 'SERVICE ORDER' : 'PURCHASE ORDER';
   const vendorName = vendorInfo ? vendorInfo.VendorName : (poHeader.vendorname || '-');
 
-  const validationUrl = `https://rovansyahriza-crv.github.io/SMMS-BIMA/po-validate.html?doc=${encodeURIComponent(poHeader.docnumber)}&total=${Math.round(Number(poHeader.totalamount) || 0)}`;
+  const validationUrl = `https://smms.fusion4app.com/po-validate.html?doc=${encodeURIComponent(poHeader.docnumber)}&total=${Math.round(Number(poHeader.totalamount) || 0)}`;
   const qrDataUrl = await generatePoQrDataUrl(validationUrl, 200);
 
   // Letterhead
