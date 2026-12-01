@@ -4,7 +4,8 @@
 // helpers         -> @simplewebauthn/server/helpers ({ isoBase64URL })
 // Aksi: daftar_opsi, daftar_verifikasi, absen_opsi, absen_verifikasi.
 
-export const ORIGIN_SAH = ["https://rovansyahriza-crv.github.io"];
+// Alamat lama tetap diizinkan selama masa transisi ke domain fusion4app.com
+export const ORIGIN_SAH = ["https://rovansyahriza-crv.github.io", "https://fusion4app.com", "https://www.fusion4app.com"];
 
 export function buatHandler({ db, wa, helpers, origins = ORIGIN_SAH, acak }) {
   const b64 = helpers.isoBase64URL;

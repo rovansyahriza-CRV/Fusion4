@@ -790,7 +790,7 @@
   }
 
   function shareMyBadge() {
-    const badgeUrl = `${window.location.origin}/Fusion4/digital-badge.html?qr=${encodeURIComponent(matchedPerson.QrCodeId)}`;
+    const badgeUrl = new URL(`digital-badge.html?qr=${encodeURIComponent(matchedPerson.QrCodeId)}`, window.location.href).href;
     if (navigator.share) {
       navigator.share({
         title: `Digital ID Badge - ${matchedPerson.NamaPersonnel}`,

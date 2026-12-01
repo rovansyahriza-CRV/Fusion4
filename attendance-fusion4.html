@@ -6,12 +6,12 @@
 <title>Fusion4 - Absensi</title>
 
 <!-- ===== PWA tags mulai ===== -->
-<link rel="manifest" href="/Fusion4/manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#243463">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fusion4">
-<link rel="apple-touch-icon" href="/Fusion4/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <!-- ===== PWA tags selesai ===== -->
   
 <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
@@ -1660,7 +1660,7 @@ initGPS();
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/Fusion4/service-worker.js')
+      navigator.serviceWorker.register('service-worker.js')
         .then(() => console.log('SmartGate PWA: service worker aktif'))
         .catch((err) => console.error('SmartGate PWA gagal:', err));
     });

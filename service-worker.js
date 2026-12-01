@@ -9,30 +9,33 @@
 
 importScripts('offline-absen.js');
 
-const CACHE_NAME = 'fusion4-shell-v6';
+const CACHE_NAME = 'fusion4-shell-v7';
 const RUNTIME_CDN_CACHE = 'fusion4-cdn-runtime-v1';
 const KEEP_CACHES = [CACHE_NAME, RUNTIME_CDN_CACHE, OFFLINE_ASSET_CACHE];
 
 const SHELL_FILES = [
-  '/Fusion4/attendance-fusion4.html',
-  '/Fusion4/digital-badge.html',
-  '/Fusion4/offline-absen.js',
-  '/Fusion4/enroll_fusion4.html',
-  '/Fusion4/pindah-lokasi.html',
-  '/Fusion4/ijin-keluar.html',
-  '/Fusion4/driveBridge.js',
-  '/Fusion4/reportPdf.js',
-  '/Fusion4/logo.png',
-  '/Fusion4/logo-bima.png',
-  '/Fusion4/manifest.json',
-  '/Fusion4/manifest-badge.json',
-  '/Fusion4/icon-192.png',
-  '/Fusion4/badge-icon-192.png',
-  '/Fusion4/set-lokasi.html',
-  '/Fusion4/manifest-setlokasi.json',
-  '/Fusion4/setlokasi-logo-192.png',
-  '/Fusion4/setlokasi-logo-180.png'
+  './attendance-fusion4.html',
+  './digital-badge.html',
+  './offline-absen.js',
+  './enroll_fusion4.html',
+  './pindah-lokasi.html',
+  './ijin-keluar.html',
+  './driveBridge.js',
+  './reportPdf.js',
+  './logo.png',
+  './logo-bima.png',
+  './manifest.json',
+  './manifest-badge.json',
+  './icon-192.png',
+  './badge-icon-192.png',
+  './set-lokasi.html',
+  './manifest-setlokasi.json',
+  './setlokasi-logo-192.png',
+  './setlokasi-logo-180.png'
 ];
+
+// Path absolut file shell, dihitung dari lokasi service worker -- jalan di github.io/Fusion4/ maupun fusion4app.com/
+const SHELL_PATHS = SHELL_FILES.map((f) => new URL(f, self.location).pathname);
 
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -57,7 +60,7 @@ self.addEventListener('activate', (event) => {
 });
 
 function isShellRequest(url) {
-  return url.origin === self.location.origin && SHELL_FILES.includes(url.pathname);
+  return url.origin === self.location.origin && SHELL_PATHS.includes(url.pathname);
 }
 
 async function cacheFirst(request) {
