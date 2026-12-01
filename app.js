@@ -1887,7 +1887,7 @@ async function submitKaryawanBaru() {
 
       if (email && hasil.digitalpin) {
         try {
-          const link = `https://rovansyahriza-crv.github.io/Fusion4/digital-badge.html?pin=${hasil.digitalpin}`;
+          const link = `https://fusion4app.com/digital-badge.html?pin=${hasil.digitalpin}`;
           await fetch(RFQ_EMAIL_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2400,7 +2400,7 @@ async function submitKontrak() {
 
     if (karyawanBaruDigitalpin && emailBaru) {
       try {
-        const link = `https://rovansyahriza-crv.github.io/Fusion4/digital-badge.html?pin=${karyawanBaruDigitalpin}`;
+        const link = `https://fusion4app.com/digital-badge.html?pin=${karyawanBaruDigitalpin}`;
         await fetch(RFQ_EMAIL_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -4234,7 +4234,7 @@ async function kirimUndanganInterview(kandidatId, namaKandidat, reqId) {
     const { data: listData } = await fusionAdminRpc('list_kandidat_rekrutmen', { p_request_id: reqId });
     const kandidat = (listData?.kandidat || []).find(k => k.Id === kandidatId);
     const tglInterview = kandidat?.TglInterview || '(jadwal menyusul)';
-    const link = `https://rovansyahriza-crv.github.io/Fusion4/konfirmasi-interview.html?kandidat=${kandidatId}`;
+    const link = `https://fusion4app.com/konfirmasi-interview.html?kandidat=${kandidatId}`;
 
     await fetch(RFQ_EMAIL_URL, {
       method: "POST",
@@ -4416,7 +4416,7 @@ async function kirimLinkKonfirmasi(kandidatId, namaKandidat, reqId) {
       return;
     }
 
-    const link = `https://rovansyahriza-crv.github.io/Fusion4/konfirmasi-kandidat.html?kandidat=${kandidatId}`;
+    const link = `https://fusion4app.com/konfirmasi-kandidat.html?kandidat=${kandidatId}`;
 
     await fetch(RFQ_EMAIL_URL, {
       method: "POST",
@@ -6237,7 +6237,7 @@ async function unduhLaporanDinasAdmin(id, btn) {
     if (error) throw error;
     if (!data || data.status !== 'OK') throw new Error((data && data.message) || 'Gagal menyusun laporan.');
     if (typeof generatePerjalananDinasReportPdf !== 'function') throw new Error('Modul laporan belum dimuat, muat ulang halaman (Ctrl+Shift+R).');
-    const doc = await generatePerjalananDinasReportPdf(data.data, 'https://rovansyahriza-crv.github.io/Fusion4/');
+    const doc = await generatePerjalananDinasReportPdf(data.data, 'https://fusion4app.com/');
     doc.save('Laporan_Perjalanan_Dinas_' + data.data.kode + '.pdf');
   } catch (e) {
     showToast('Laporan PDF gagal: ' + (e.message || e), 'error');
