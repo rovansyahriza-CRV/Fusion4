@@ -89,6 +89,8 @@
     overflow: hidden; border-radius: var(--radius-lg); background: #0B0D10; display: none;
   }
   video, canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* Preview kamera depan tampil seperti cermin (hanya tampilan; foto untuk pencocokan tidak ikut dibalik) */
+  video.cam-mirror { transform: scaleX(-1); }
   .reticle { position: absolute; inset: 22px; pointer-events: none; }
   .reticle span { position: absolute; width: 26px; height: 26px; border: 3px solid var(--accent); }
   .reticle span:nth-child(1){ top:0; left:0; border-right:none; border-bottom:none; border-top-left-radius:6px; }
@@ -1566,6 +1568,7 @@ async function ensureCameraStream(facingMode) {
     video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
   });
   video.srcObject = stream;
+  video.classList.toggle('cam-mirror', facingMode === 'user');
   await video.play();
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
