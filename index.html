@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Fusion4 SmartGate">
-  <meta name="theme-color" content="#E04D23">
+  <meta name="theme-color" content="#141A36">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2026-12-29.1">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
@@ -29,6 +29,16 @@
 <body class="layout-sidebar">
 
   <div id="toastContainer"></div>
+
+  <!-- Topbar khusus layar kecil: tombol buka sidebar -->
+  <header class="mobile-topbar">
+    <button type="button" class="burger" id="btnSidebarToggle" aria-label="Buka menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="mt-logo"><img src="fusion4.png" alt="Fusion4"></div>
+    <div class="mt-title"><small>SMARTGATE ADMIN</small>Fusion4</div>
+  </header>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-header-orange">
@@ -264,7 +274,7 @@
         </div>
 
         <!-- PENGATURAN JAM KERJA (TIMELIMIT) -->
-        <div style="margin: 16px 0 6px; padding: 14px 16px; background: #FAF8F5; border: 1.5px solid #E6DED9; border-radius: 12px;">
+        <div style="margin: 0 22px 16px; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
             <span style="font-size: 16px;">⏰</span>
             <strong style="font-size: 13.5px; color: #2A2826;">Pengaturan Jam Kerja (TimeLimit Absensi)</strong>
@@ -290,28 +300,30 @@
           </div>
         </div>
 
-        <div style="display:flex; gap:10px; margin:14px 0 10px; flex-wrap:wrap;">
+        <div class="card-body" style="padding-bottom:0;">
+        <div style="display:flex; gap:10px; margin:0 0 10px; flex-wrap:wrap;">
           <input type="text" id="lokasiSearchAlamat" placeholder="Cari alamat/tempat di peta..."
             style="flex:1; min-width:220px; padding:10px 12px; border-radius:8px; border:1.5px solid #e6ded9;">
           <button type="button" class="btn-logout-card" onclick="searchAlamatLokasi()">🔍 Cari di Peta</button>
         </div>
-        <p style="font-size:12.5px;color:#8A8580;margin:0 0 8px;">Klik atau geser pin di peta buat nentuin titik lokasi -- Latitude/Longitude di bawah keisi otomatis.</p>
-        <div id="lokasiMap" style="width:100%; height:340px; border-radius:12px; border:1.5px solid #e6ded9;"></div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">Klik atau geser pin di peta buat nentuin titik lokasi -- Latitude/Longitude di bawah keisi otomatis.</p>
+        <div id="lokasiMap" style="width:100%; height:340px; border-radius:12px; border:1.5px solid var(--border);"></div>
 
         <div style="display:flex; gap:10px; margin:14px 0 4px; flex-wrap:wrap;">
           <input type="text" id="lokasiPasteCoord" placeholder="Atau paste koordinat dari Google Maps (contoh: -6.208763, 106.845599)"
             style="flex:1; min-width:220px; padding:10px 12px; border-radius:8px; border:1.5px solid #e6ded9;">
           <button type="button" class="btn-logout-card" onclick="applyPastedCoord()">📍 Set dari Koordinat</button>
         </div>
+        </div>
 
         <div class="form-grid" style="margin-top:14px;">
           <div class="input-group">
             <label for="lokasiLat">Latitude</label>
-            <input type="text" id="lokasiLat" readonly style="background:#EFECE6;color:#888;">
+            <input type="text" id="lokasiLat" readonly>
           </div>
           <div class="input-group">
             <label for="lokasiLng">Longitude</label>
-            <input type="text" id="lokasiLng" readonly style="background:#EFECE6;color:#888;">
+            <input type="text" id="lokasiLng" readonly>
           </div>
         </div>
 
@@ -1338,7 +1350,7 @@
         <div style="padding:0 4px 12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
           <input type="text" id="empReqSearch" placeholder="Cari posisi, site, pemohon, no. req..." oninput="renderEmployeeRequestTable()"
             style="flex:1; min-width:200px; max-width:340px; padding:8px 12px; border-radius:8px; border:1.5px solid #e6ded9;">
-          <button type="button" class="btn-primary" onclick="scrollToEmpReqForm()" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; font-size:13px;">
+          <button type="button" class="btn-primary btn-auto" onclick="scrollToEmpReqForm()" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; font-size:13px;">
             ➕ Buat Permintaan Baru
           </button>
         </div>
@@ -1484,7 +1496,7 @@
             </div>
           </div>
 
-          <div class="input-group" style="margin-top:14px;">
+          <div class="input-group" style="padding:0 22px 20px;">
             <label for="empReqKualifikasi">Kualifikasi Khusus &amp; Uraian Tugas</label>
             <textarea id="empReqKualifikasi" rows="3" placeholder="Tuliskan sertifikasi wajib (misal: Sertifikat Migas / BNSP 6G, SIO Rigger, K3 Umum), keahlian khusus, atau tanggung jawab utama..."></textarea>
           </div>
@@ -1678,27 +1690,37 @@
   <div id="loginModal" class="modal-overlay" style="display: none;">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>🔑 Login Fusion4 SmartGate</h3>
-        <p>Pilih Nama Karyawan dan Masukkan Password</p>
+        <div class="modal-logo"><img src="fusion4.png" alt="Logo Fusion4"></div>
+        <h3>Login Fusion4 SmartGate</h3>
+        <p>Pilih nama karyawan dan masukkan password</p>
       </div>
       <form id="formLogin">
         <div class="input-group" style="position: relative;">
           <label for="loginSearch">Nama Karyawan</label>
-          <input type="text" id="loginSearch" placeholder="Ketik nama Anda..." autocomplete="off" required
-                 style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box;">
+          <input type="text" id="loginSearch" placeholder="Ketik nama Anda..." autocomplete="off" required>
           <input type="hidden" id="loginId" value="">
           <div id="loginSuggestions" style="display:none; position:absolute; top:100%; left:0; right:0; margin-top:2px; background:#fff; border:1px solid #ccc; border-radius:6px; max-height:190px; overflow-y:auto; z-index:20; box-shadow:0 4px 12px rgba(0,0,0,0.12);"></div>
         </div>
-        <div class="input-group" style="margin-top: 15px;">
+        <div class="input-group">
           <label for="loginPass">Password</label>
           <input type="password" id="loginPass" placeholder="Masukkan Password" required>
         </div>
-        <button type="submit" id="btnLoginSubmit" class="btn-primary" style="width: 100%; margin-top: 20px;">Masuk Aplikasi</button>
+        <button type="submit" id="btnLoginSubmit" class="btn-primary" style="margin-top: 22px;">Masuk Aplikasi</button>
       </form>
     </div>
   </div>
 
 <script src="app.js"></script>
+<script>
+  // Sidebar buka/tutup di layar kecil (tidak mengubah logika app.js)
+  (function () {
+    const body = document.body;
+    const close = () => body.classList.remove('sidebar-open');
+    document.getElementById('btnSidebarToggle').addEventListener('click', () => body.classList.toggle('sidebar-open'));
+    document.getElementById('sidebarBackdrop').addEventListener('click', close);
+    document.querySelectorAll('.sidebar-nav-btn').forEach(b => b.addEventListener('click', () => { if (!b.classList.contains('locked')) close(); }));
+  })();
+</script>
 
 </body>
 </html>
