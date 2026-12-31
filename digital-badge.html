@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BiMa - Badge Digital</title>
 <link rel="manifest" href="./manifest-badge.json">
-<meta name="theme-color" content="#E8562C">
+<meta name="theme-color" content="#141414">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -15,6 +15,8 @@
 <link rel="apple-touch-icon" href="./badge-apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./badge-favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./badge-favicon-16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -142,25 +144,81 @@
     margin-top: 12px; font-size: 13px; padding: 10px; border-radius: 8px;
     background: var(--danger-bg); color: var(--danger); display: none;
   }
+  /* ===== Tema Charcoal & Gold (UI formal) ===== */
+  body { background: #141414; color: #F4EFE9; }
+  .topbar { flex-direction: column; align-items: center; gap: 8px; padding: 26px 20px 6px; text-align: center; }
+  .topbar-logo2 { width: 84px; height: 84px; object-fit: contain; }
+  .topbar-eyebrow { font-size: 10px; letter-spacing: 2.4px; color: #D9A441; font-weight: 600; }
+  .topbar-h1 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 700; letter-spacing: 1px; color: #F4F1EA; }
+  .badge-card {
+    background: linear-gradient(170deg, #2A2A2A 0%, #1A1A1A 60%, #111111 100%);
+    border: 1px solid rgba(217,164,65,0.5); border-radius: 24px; margin: 14px 16px 0; padding: 26px 22px 22px;
+    box-shadow: 0 16px 34px rgba(0,0,0,0.45);
+  }
+  .badge-card::before { background: none; }
+  .badge-card::after { height: 4px; background: linear-gradient(90deg, #E8562C, #D9A441, #E8562C); }
+  .badge-eyebrow { display: inline-block; font-size: 10px; letter-spacing: 2.4px; color: #D9A441; border: 1px solid rgba(217,164,65,0.45); border-radius: 20px; padding: 4px 12px; margin: 0; }
+  .badge-row { flex-direction: column; justify-content: center; margin: 18px 0 0; }
+  .badge-foto, .badge-foto-fallback { width: 96px; height: 96px; border: 2px solid #D9A441; box-shadow: 0 0 0 6px rgba(217,164,65,0.12); }
+  .badge-nama { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 29px; font-weight: 700; letter-spacing: 0.3px; margin: 16px 0 2px; }
+  .badge-jabatan { font-size: 14px; color: #E8B95E; font-weight: 500; margin-bottom: 0; }
+  .id-line { display: flex; align-items: center; gap: 12px; margin: 16px 0; position: relative; z-index: 1; }
+  .id-line span { flex: 1; height: 1px; background: rgba(217,164,65,0.35); }
+  .badge-id { font-family: inherit; font-size: 12px; color: #B3ADA3; letter-spacing: 1px; }
+  .qr-wrap { position: relative; z-index: 1; }
+  #qrbox { display: inline-block; padding: 10px; border-radius: 14px; }
+  .qr-caption { font-size: 11.5px; color: #B3ADA3; margin-top: 10px; position: relative; z-index: 1; }
+  #fotoPribadiHint { color: #B3ADA3 !important; }
+
+  .absen-wrap { margin: 16px 16px 0; }
+  .absen-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 54px; border: none; border-radius: 14px; background: linear-gradient(90deg, #E8562C, #E9902F); color: #141414; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; cursor: pointer; }
+  .absen-btn svg { width: 22px; height: 22px; stroke: #141414; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  #offlineReadyBox, #sidikJariLine { color: #B3ADA3 !important; }
+  #offlineReadyBox span[style*="178A4C"], #sidikJariLine span[style*="178A4C"] { color: #7FE0B8 !important; }
+  #sidikJariLine a { color: #F0884F !important; }
+
+  .svc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 16px 0; }
+  .svc { min-height: 88px; border-radius: 16px; border: 1px solid rgba(217,164,65,0.3); background: transparent; color: #F4F1EA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 10px 4px; font-size: 12px; font-weight: 500; line-height: 1.25; text-align: center; cursor: pointer; }
+  .svc svg { width: 24px; height: 24px; stroke: #E8B95E; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .svc-wide { flex-direction: row; min-height: 56px; font-size: 13px; gap: 12px; width: 100%; }
+  .voucher-row { display: flex; gap: 8px; margin: 8px 16px 0; }
+  .voucher-row > div { flex: 1; text-align: center; font-size: 11px; color: #B3ADA3; }
+  .voucher-row #voucherIjinId, .voucher-row #voucherLemburId { color: #F4F1EA !important; }
+  .voucher-row #sisaCutiVal { color: #F0884F !important; }
+  .voucher-row #sisaCutiVal span[style*="2E7D32"] { color: #7FE0B8 !important; }
+  #offlineModeBanner { margin-top: 12px !important; }
+
+  .appr-toggle { width: 100%; min-height: 68px; border-radius: 16px; border: 1px solid rgba(217,164,65,0.5); background: #1C1C1C; color: #F4F1EA; display: flex; align-items: center; gap: 14px; padding: 12px 16px; text-align: left; cursor: pointer; }
+  .appr-ico { width: 40px; height: 40px; border-radius: 50%; background: rgba(217,164,65,0.14); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .appr-ico svg, .appr-chev { stroke: #E8B95E; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .appr-ico svg { width: 20px; height: 20px; }
+  .appr-chev { width: 20px; height: 20px; flex-shrink: 0; transition: transform 0.2s ease; stroke-width: 2; }
+  .appr-toggle[aria-expanded="true"] .appr-chev { transform: rotate(180deg); }
+  .appr-txt { flex: 1; min-width: 0; }
+  .appr-title { display: block; font-size: 15px; font-weight: 600; }
+  .appr-sub { display: block; font-size: 12px; color: #B3ADA3; margin-top: 3px; }
+  .appr-badge { min-width: 26px; height: 26px; border-radius: 13px; background: #D9A441; color: #141414; font-size: 13px; font-weight: 700; align-items: center; justify-content: center; padding: 0 7px; flex-shrink: 0; }
+  .appr-toggle.has { border-color: #D9A441; }
+  .appr-panel { background: #F4EFE9; border-radius: 16px; padding: 14px; margin-top: 10px; color: var(--charcoal); }
+  .appr-panel[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .appr-chev { transition: none; } }
+
+  .btn-ganti { background: transparent; border: 1px solid rgba(217,164,65,0.4); color: #E8B95E; border-radius: 14px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 16px 16px 16px; }
+  .footer-copyright { color: #B3ADA3; }
 </style>
 </head>
 <body>
 
 <div class="page" id="pageContent" style="display:none;">
   <div class="topbar">
-    <div class="topbar-brand">
-      <img src="logo-bima.png" alt="BiMa" class="topbar-logo">
-      <div>
-        <div class="topbar-bima">BiMa</div>
-        <div class="topbar-sub">Bilal Mitra Aryatama</div>
-      </div>
-    </div>
-    <div class="topbar-title">Virtual <b>WALLET</b></div>
+    <img src="logo-bima-light.png" alt="BiMa, Bilal Mitra Aryatama" class="topbar-logo2">
+    <div class="topbar-eyebrow">PT. BILAL MITRA ARYATAMA</div>
+    <h1 class="topbar-h1">Digital Badge</h1>
   </div>
 
   <div class="badge-card">
+    <div class="badge-eyebrow">OFFICIAL MEMBER</div>
     <div class="badge-row">
-      <div id="qrbox"></div>
       <div style="position:relative; display:inline-block;">
         <img id="badgeFoto" class="badge-foto" style="display:none;" alt="Foto">
         <div id="badgeFotoFallback" class="badge-foto-fallback" style="display:none;"></div>
@@ -171,12 +229,16 @@
     <div id="fotoPribadiHint" style="display:none; font-size:10px; color:var(--text-muted); text-align:center; margin-top:-4px; margin-bottom:6px;">
       📱 Foto pribadi (cuma tersimpan di HP ini) — <a href="javascript:void(0)" id="btnHapusFotoPribadi" style="color:var(--orange);">hapus</a>
     </div>
-    <div class="badge-eyebrow">Official Member</div>
     <div class="badge-nama" id="badgeNama">-</div>
     <div class="badge-jabatan" id="badgeJabatan">-</div>
-    <div class="divider"></div>
-    <div class="badge-id" id="badgeId">-</div>
-    <button id="btnAbsenSekarang" class="btn-block" style="display:block; width:100%; padding:14px; margin-top:16px; font-size:15px; font-weight:700; letter-spacing:0.5px; border:none; border-radius:12px; background:linear-gradient(135deg, var(--orange), var(--orange-dark)); color:#fff; cursor:pointer; box-shadow:0 8px 20px rgba(232,86,44,0.38); position:relative; z-index:1;">ABSEN</button>
+    <div class="id-line"><span></span><div class="badge-id" id="badgeId">-</div><span></span></div>
+    <div class="qr-wrap"><div id="qrbox"></div></div>
+    <div class="qr-caption">Pindai kode QR untuk verifikasi identitas</div>
+  </div>
+
+  <div class="absen-wrap">
+    <button id="btnAbsenSekarang" class="absen-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v4a6 6 0 0 1-1 3M8 14v1a10 10 0 0 0 1.5 5M16 15c0 2-.3 3.7-1 5.2M5 11a7 7 0 0 1 14 0M3 8a10 10 0 0 1 18 0M8.5 9.5a4 4 0 0 1 7 0"/></svg>Absen Sekarang</button>
+
     <div id="offlineReadyBox" style="display:none; margin-top:10px; font-size:11px; line-height:1.5; text-align:center; color:var(--text-muted);"></div>
     <div id="sidikJariLine" style="display:none; margin-top:6px; font-size:11px; line-height:1.5; text-align:center; color:var(--text-muted);"></div>
   </div>
@@ -189,22 +251,22 @@
 
   <div id="payrollSlipBox" style="margin:10px 16px 0; display:none;"></div>
 
-  <div style="display:flex; gap:8px; margin:10px 16px 0;">
-    <button id="btnAjukanIjin" style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; gap:6px; min-height:46px; padding:8px 4px; font-size:12.5px; font-weight:700; line-height:1.2; border:1.5px solid var(--orange); border-radius:12px; background:#fff; color:var(--orange); cursor:pointer;">🏃 IJIN</button>
-    <button id="btnAjukanLembur" style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; gap:6px; min-height:46px; padding:8px 4px; font-size:12.5px; font-weight:700; line-height:1.2; border:1.5px solid var(--orange); border-radius:12px; background:#fff; color:var(--orange); cursor:pointer;">⚡ LEMBUR</button>
-    <button id="btnAjukanCuti" style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; gap:6px; min-height:46px; padding:8px 4px; font-size:12.5px; font-weight:700; line-height:1.2; border:1.5px solid var(--orange); border-radius:12px; background:#fff; color:var(--orange); cursor:pointer;">🏖️ CUTI</button>
+  <div class="svc-row">
+    <button id="btnAjukanIjin" class="svc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Ijin Keluar</span></button>
+    <button id="btnAjukanLembur" class="svc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span>Lembur</span></button>
+    <button id="btnAjukanCuti" class="svc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>Cuti</span></button>
   </div>
-  <div style="display:flex; gap:8px; margin:8px 16px 0;">
-    <div style="flex:1; text-align:center; font-size:11px; color:var(--text-muted);">ID Voucher:<br><span id="voucherIjinId" style="font-size:13px; font-weight:700; color:var(--charcoal); font-family:monospace;">-</span></div>
-    <div style="flex:1; text-align:center; font-size:11px; color:var(--text-muted);">ID Voucher:<br><span id="voucherLemburId" style="font-size:13px; font-weight:700; color:var(--charcoal); font-family:monospace;">-</span></div>
-    <div style="flex:1; text-align:center; font-size:11px; color:var(--text-muted);">Sisa Kuota:<br><span id="sisaCutiVal" style="font-size:13px; font-weight:700; color:var(--orange); font-family:monospace;">12 Hari</span></div>
+  <div class="voucher-row">
+    <div>ID Voucher:<br><span id="voucherIjinId" style="font-size:13px; font-weight:700; font-family:monospace;">-</span></div>
+    <div>ID Voucher:<br><span id="voucherLemburId" style="font-size:13px; font-weight:700; font-family:monospace;">-</span></div>
+    <div>Sisa Kuota:<br><span id="sisaCutiVal" style="font-size:13px; font-weight:700; font-family:monospace;">12 Hari</span></div>
   </div>
   <div style="margin:10px 16px 0; display:none;">
-    <button id="btnAjukanOff" style="width:100%; display:flex; align-items:center; justify-content:center; text-align:center; gap:6px; min-height:46px; padding:8px 4px; font-size:12.5px; font-weight:700; line-height:1.2; border:1.5px solid var(--orange); border-radius:12px; background:#fff; color:var(--orange); cursor:pointer;">🌴 AJUKAN OFF (Rotasi / Periode)</button>
+    <button id="btnAjukanOff" class="svc svc-wide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Ajukan Off (Rotasi / Periode)</span></button>
   </div>
-  <div id="pdTombolWrap" style="display:flex; gap:8px; margin:10px 16px 0;">
-    <button id="btnGangguanMassal" style="display:none; flex:1; align-items:center; justify-content:center; text-align:center; gap:6px; min-height:46px; padding:8px 4px; font-size:12.5px; font-weight:700; line-height:1.2; border:1.5px solid var(--orange); border-radius:12px; background:#fff; color:var(--orange); cursor:pointer;">🚨<span>GANGGUAN<br>OPERASIONAL</span></button>
-    <button id="btnAjukanPD" style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; gap:6px; min-height:46px; padding:8px 4px; font-size:12.5px; font-weight:700; line-height:1.2; border:1.5px solid var(--orange); border-radius:12px; background:#fff; color:var(--orange); cursor:pointer;">✈️<span>PERJALANAN<br>DINAS</span></button>
+  <div id="pdTombolWrap" class="svc-row" style="margin-top:10px;">
+    <button id="btnGangguanMassal" class="svc" type="button" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><span>Gangguan Operasional</span></button>
+    <button id="btnAjukanPD" class="svc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/></svg><span>Perjalanan Dinas</span></button>
   </div>
   <div id="pdSayaWrap" style="display:none; background:#fff; border-radius:20px; margin:10px 16px 0; padding:16px; text-align:left; box-shadow:0 8px 24px rgba(0,0,0,0.08);">
     <p class="card-label">✈️ Perjalanan Dinas Saya</p>
@@ -215,12 +277,45 @@
     <div id="ttdSayaBox"></div>
   </div>
 
-  <div style="background:#fff; border-radius:20px; margin:16px 16px 16px; padding:20px; text-align:left; box-shadow:0 8px 24px rgba(0,0,0,0.08);">
-    <p class="card-label">Approval Issues</p>
+  <div id="approvalWrap" style="margin:16px 16px 0;">
+    <button type="button" id="btnApprovalToggle" class="appr-toggle" aria-expanded="false" aria-controls="approvalPanel">
+      <span class="appr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/></svg></span>
+      <span class="appr-txt"><span class="appr-title">Approval Issues</span><span class="appr-sub" id="approvalSummary">Memeriksa antrean...</span></span>
+      <span class="appr-badge" id="approvalBadge" style="display:none;">0</span>
+      <svg class="appr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div id="approvalPanel" class="appr-panel" hidden>
     <div id="approvalIssuesBox" style="min-height:70px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text-muted); text-align:center;">Belum ada pengajuan yang perlu diverifikasi.</div>
+    </div>
   </div>
-  
-  <div class="btn-ganti" id="btnGantiPin">🔁 Ganti PIN / Bukan Anda?</div>
+  <script>
+  // Approval Issues: satu tombol, daftar baru terbuka kalau diklik. Jumlah & ringkasan dihitung dari isi
+  // #approvalIssuesBox (diisi loadApprovalIssues), jadi logika approval-nya sendiri tidak diubah.
+  (function () {
+    const btn = document.getElementById('btnApprovalToggle'), panel = document.getElementById('approvalPanel');
+    const box = document.getElementById('approvalIssuesBox'), badge = document.getElementById('approvalBadge'), sum = document.getElementById('approvalSummary');
+    if (!btn || !panel || !box) return;
+    btn.addEventListener('click', () => {
+      const buka = panel.hidden;
+      panel.hidden = !buka;
+      btn.setAttribute('aria-expanded', String(buka));
+    });
+    function ringkas() {
+      const txt = (box.textContent || '').trim(), n = box.children.length;
+      if (n === 1 && /^Memeriksa antrean/.test(txt)) { sum.textContent = 'Memeriksa antrean...'; badge.style.display = 'none'; return; }
+      if (n === 0) {
+        sum.textContent = /^Gagal/.test(txt) ? 'Gagal memuat, coba lagi nanti' : 'Tidak ada yang perlu diverifikasi';
+        badge.style.display = 'none'; btn.classList.remove('has'); return;
+      }
+      badge.textContent = n; badge.style.display = 'flex'; btn.classList.add('has');
+      sum.textContent = n + ' pengajuan perlu tindakan';
+    }
+    new MutationObserver(ringkas).observe(box, { childList: true, characterData: true, subtree: true });
+    ringkas();
+  })();
+  </script>
+
+  <div class="btn-ganti" id="btnGantiPin">Ganti PIN / Bukan Anda?</div>
   <a href="change-password.html" id="linkGantiPassword" target="_blank" style="display:block; text-align:center; margin:0 16px 16px; font-size:13px; color:var(--text-muted); text-decoration:none;">🔑 Ganti Password Absen</a>
   <div class="footer-copyright">© PT. Bilal Mitra Aryatama</div>
 </div>
@@ -674,7 +769,7 @@ function renderBadgeOffline(profile) {
   const qrbox = document.getElementById('qrbox');
   if (qrbox && typeof QRCode !== 'undefined') {
     qrbox.innerHTML = '';
-    new QRCode(qrbox, { text: qrId, width: 115, height: 115, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    new QRCode(qrbox, { text: qrId, width: 140, height: 140, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
   }
   const fallbackEl = document.getElementById('badgeFotoFallback');
   if (fallbackEl) {
@@ -692,7 +787,7 @@ function renderBadgeOffline(profile) {
     document.getElementById('pdTombolWrap'),
     document.getElementById('pdSayaWrap'),
     document.getElementById('ttdSayaWrap'),
-    document.getElementById('approvalIssuesBox').parentElement,
+    document.getElementById('approvalWrap'),
     document.getElementById('attendanceStatusBox'),
     document.getElementById('payrollSlipBox')
   ].forEach(el => { if (el) el.style.display = "none"; });
@@ -1115,8 +1210,8 @@ async function tampilkanBadge(hasil, pin) {
         qrbox.innerHTML = '';
         new QRCode(qrbox, {
           text: qrId,
-          width: 115,
-          height: 115,
+          width: 140,
+          height: 140,
           colorDark: "#000000",
           colorLight: "#ffffff",
           correctLevel: QRCode.CorrectLevel.M
