@@ -199,7 +199,20 @@
   .appr-sub { display: block; font-size: 12px; color: #B3ADA3; margin-top: 3px; }
   .appr-badge { min-width: 26px; height: 26px; border-radius: 13px; background: #D9A441; color: #141414; font-size: 13px; font-weight: 700; align-items: center; justify-content: center; padding: 0 7px; flex-shrink: 0; }
   .appr-toggle.has { border-color: #D9A441; }
-  .appr-panel { background: #F4EFE9; border-radius: 16px; padding: 14px; margin-top: 10px; color: var(--charcoal); }
+  .appr-panel { margin-top: 10px; }
+  /* Isi daftar approval dirender JS dengan warna terang; di sini diselaraskan ke tema gelap tanpa mengubah logikanya. */
+  #approvalIssuesBox > div { background: #1C1C1C !important; border: 1px solid rgba(217,164,65,0.35) !important; border-radius: 14px !important; color: #F4F1EA; }
+  #approvalIssuesBox [style*="background:#f" i], #approvalIssuesBox [style*="background:#e" i] { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.14) !important; }
+  #approvalIssuesBox [style*="var(--border)"] { border-color: rgba(255,255,255,0.22) !important; }
+  #approvalIssuesBox [style*="var(--charcoal)"] { color: #F4F1EA !important; }
+  #approvalIssuesBox [style*="var(--text-muted)"] { color: #B3ADA3 !important; }
+  #approvalIssuesBox [style*="color:var(--orange)"] { color: #F0884F !important; }
+  #approvalIssuesBox [style*="var(--danger"], #approvalIssuesBox [style*="color:#D9312E" i] { color: #FF8A80 !important; }
+  #approvalIssuesBox [style*="color:#5b21b6" i] { color: #C4B5FD !important; }
+  #approvalIssuesBox [style*="color:#0F766E" i] { color: #5EEAD4 !important; }
+  #approvalIssuesBox [style*="color:#b45309" i], #approvalIssuesBox [style*="color:#92400E" i] { color: #F2C063 !important; }
+  #approvalIssuesBox [style*="color:#1e40af" i], #approvalIssuesBox [style*="color:#1d4ed8" i], #approvalIssuesBox [style*="color:#0284c7" i] { color: #93C5FD !important; }
+  #approvalIssuesBox [style*="color:#475569" i], #approvalIssuesBox [style*="color:#334155" i] { color: #CBD5E1 !important; }
   .appr-panel[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) { .appr-chev { transition: none; } }
 
