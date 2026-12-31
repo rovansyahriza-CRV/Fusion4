@@ -895,15 +895,71 @@ document.addEventListener('DOMContentLoaded', async () => {
 const BADGE_TOKEN_KEY = 'fusion4BadgeToken';
 function badgeTokenGet() { try { return sessionStorage.getItem(BADGE_TOKEN_KEY); } catch (e) { return null; } }
 function badgeTokenSet(v) { try { v ? sessionStorage.setItem(BADGE_TOKEN_KEY, v) : sessionStorage.removeItem(BADGE_TOKEN_KEY); } catch (e) {} }
+// ID HP Badge disimpan di 3 tempat (localStorage, cookie, IndexedDB) supaya tidak gampang hilang.
+// Kalau salah satu hilang (mis. Safari menghapus data situs lama), ID dipulihkan dari yang lain,
+// jadi HP yang sama tidak terbaca "HP lain" dan tidak perlu reset sidik jari.
+const BADGE_DEVICE_KEY = 'fusion4BadgeDevice';
+function badgeCookieGet() {
+  try { const m = document.cookie.match(new RegExp('(?:^|; )' + BADGE_DEVICE_KEY + '=([^;]+)')); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
+}
+function badgeCookieSet(id) {
+  try { document.cookie = BADGE_DEVICE_KEY + '=' + encodeURIComponent(id) + '; max-age=' + (400 * 86400) + '; path=/; SameSite=Lax; Secure'; } catch (e) {}
+}
+function badgeIdbOp(mode, id) {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('fusion4Badge', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('kv');
+      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          const tx = db.transaction('kv', mode === 'set' ? 'readwrite' : 'readonly');
+          const st = tx.objectStore('kv');
+          if (mode === 'set') { st.put(id, BADGE_DEVICE_KEY); tx.oncomplete = () => { db.close(); resolve(id); }; }
+          else { const g = st.get(BADGE_DEVICE_KEY); g.onsuccess = () => { db.close(); resolve(g.result || null); }; g.onerror = () => { db.close(); resolve(null); }; }
+          tx.onerror = () => { db.close(); resolve(null); };
+        } catch (e) { resolve(null); }
+      };
+    } catch (e) { resolve(null); }
+  });
+}
 function badgeDeviceId() {
   try {
-    let id = localStorage.getItem('fusion4BadgeDevice');
-    if (!id) {
-      id = 'BD-' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-      localStorage.setItem('fusion4BadgeDevice', id);
-    }
+    let id = null;
+    try { id = localStorage.getItem(BADGE_DEVICE_KEY); } catch (e) {}
+    if (!id) id = badgeCookieGet();
+    if (!id) id = 'BD-' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+    try { if (localStorage.getItem(BADGE_DEVICE_KEY) !== id) localStorage.setItem(BADGE_DEVICE_KEY, id); } catch (e) {}
+    if (badgeCookieGet() !== id) badgeCookieSet(id);
     return id;
   } catch (e) { return 'BD-tanpa-storage'; }
+}
+// Dipanggil saat halaman dibuka: pulihkan ID dari IndexedDB kalau localStorage & cookie kosong,
+// lalu simpan ke IndexedDB. Minta penyimpanan permanen juga (browser jarang menghapusnya).
+let badgeDeviceSiap = (async () => {
+  try {
+    let ada = null;
+    try { ada = localStorage.getItem(BADGE_DEVICE_KEY); } catch (e) {}
+    if (!ada) ada = badgeCookieGet();
+    const dariIdb = await badgeIdbOp('get');
+    if (!ada && dariIdb) {
+      try { localStorage.setItem(BADGE_DEVICE_KEY, dariIdb); } catch (e) {}
+      badgeCookieSet(dariIdb);
+    }
+    const id = badgeDeviceId();
+    if (dariIdb !== id) await badgeIdbOp('set', id);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) {}
+})();
+
+// Browser di dalam aplikasi lain (WhatsApp, Instagram, dll.) punya penyimpanan sendiri,
+// jadi sidik jari yang didaftarkan di sana tidak terbaca di Chrome/Safari.
+function badgeBrowserDalamApp() {
+  const ua = navigator.userAgent || '';
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua)) return true;
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  return ios && !/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) && !navigator.standalone;
 }
 
 setTimeout(() => {
@@ -921,6 +977,7 @@ async function refreshSidikJariLine() {
   const token = badgeTokenGet();
   if (!d || d.offline || !token || navigator.onLine === false || typeof sjDidukung !== 'function') return;
   if (!(await sjDidukung())) return;
+  await badgeDeviceSiap;
   let st;
   try {
     const { data, error } = await supabaseClient.rpc('sidik_jari_status', { p_token: token, p_device: badgeDeviceId() });
@@ -933,12 +990,21 @@ async function refreshSidikJariLine() {
   if (st.diHpIni) {
     line.innerHTML = '<span style="color:#178A4C; font-weight:700;">👆 Sidik Jari aktif</span>' + (st.perangkat ? ' · ' + esc(st.perangkat) : '');
   } else if (st.terdaftar) {
-    line.innerHTML = '👆 Sidik jari terdaftar di HP lain' + (st.perangkat ? ' (' + esc(st.perangkat) + ')' : '') + '. Ganti HP? Minta reset ke HR/PIC.';
+    const modelIni = await sjNamaPerangkat();
+    const modelSama = st.perangkat && modelIni && String(st.perangkat).trim() === String(modelIni).trim();
+    line.innerHTML = '👆 Sidik jari terdaftar di ' + (modelSama ? 'browser lain di HP ini' : 'HP lain') + (st.perangkat ? ' (' + esc(st.perangkat) + ')' : '') + '. ' +
+      (modelSama
+        ? 'Buka Badge dari browser yang dulu dipakai mendaftar (Chrome/Safari atau ikon di layar utama, bukan dari dalam WhatsApp). Kalau sudah begitu dan tetap muncul, minta reset ke HR/PIC.'
+        : 'Ganti HP? Minta reset ke HR/PIC.');
   } else if (st.hpDipakaiOrangLain) {
     line.innerHTML = '👆 HP ini sudah dipakai sidik jari orang lain.';
   } else {
-    line.innerHTML = '👆 Sidik jari belum aktif · <a href="javascript:void(0)" id="linkDaftarSidikJari" style="color:var(--orange); font-weight:700; text-decoration:underline;">Daftarkan</a>';
-    document.getElementById('linkDaftarSidikJari').onclick = bukaDaftarSidikJari;
+    if (badgeBrowserDalamApp()) {
+      line.innerHTML = '👆 Sidik jari belum aktif. Buka Badge ini di <b>Chrome / Safari</b> (bukan dari dalam WhatsApp atau aplikasi lain) lalu daftarkan, supaya tidak hilang nanti.';
+    } else {
+      line.innerHTML = '👆 Sidik jari belum aktif · <a href="javascript:void(0)" id="linkDaftarSidikJari" style="color:var(--orange); font-weight:700; text-decoration:underline;">Daftarkan</a>';
+      document.getElementById('linkDaftarSidikJari').onclick = bukaDaftarSidikJari;
+    }
   }
   sjTerapkanIstilah(line);
   line.style.display = 'block';
