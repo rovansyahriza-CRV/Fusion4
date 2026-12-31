@@ -86,6 +86,7 @@ const SIDEBAR_ACCESS_MAP = [
   { key: 'OIL', label: 'Otorisasi Ijin & Lembur', sectionId: 'sec-otorisasi', btnId: 'btnNavOtorisasi' },
   { key: 'KL', label: 'Kelola Lokasi', sectionId: 'sec-lokasi', btnId: 'btnNavLokasi' },
   { key: 'GP', label: 'Ganti Password (Admin)', sectionId: 'sec-password-admin', btnId: 'btnNavPasswordAdmin' },
+  { key: 'ENROLL', label: 'Enroll Wajah & Reset Sidik Jari', sectionId: null, btnId: 'btnNavEnroll' },
 ];
 
 async function fetchKaryawanPic(id) {
@@ -164,6 +165,11 @@ function hasSectionAccess(key) {
     );
   }
 
+  if (key === 'ENROLL') {
+    // Halaman Enroll berdiri sendiri: hak EN (daftar wajah) atau FP (reset sidik jari).
+    return picTokens.includes('EN') || picTokens.includes('FP');
+  }
+
   if (key === 'DK') {
     return picTokens.includes('DK') || picTokens.includes('HR') || authTokens.includes('HR');
   }
@@ -186,6 +192,16 @@ function attemptNav(key, sectionId, btnEl, loaderFn) {
   }
   switchMainSection(sectionId, btnEl);
   if (typeof loaderFn === 'function') loaderFn();
+}
+
+// Halaman Enroll (enroll_fusion4.html) sengaja terpisah dari Admin Portal: login sendiri pakai PIN Digital Badge.
+// Menu ini cuma pintu masuk (tab baru) supaya tidak perlu hafal alamatnya.
+function bukaEnrollDariSidebar() {
+  if (!hasSectionAccess('ENROLL')) {
+    showToast('Kamu gak punya akses ke menu ini. Perlu PIC EN (daftar wajah) atau FP (reset sidik jari).', 'error');
+    return;
+  }
+  window.open('enroll_fusion4.html', '_blank', 'noopener');
 }
 
 function logoutUser() {
