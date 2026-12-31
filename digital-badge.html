@@ -205,6 +205,30 @@
 
   .btn-ganti { background: transparent; border: 1px solid rgba(217,164,65,0.4); color: #E8B95E; border-radius: 14px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; margin: 16px 16px 16px; }
   .footer-copyright { color: #B3ADA3; }
+  /* ===== Kartu kehadiran hari ini & slip gaji (tema Charcoal & Gold) ===== */
+  .att-card, .slip-card { border-radius: 16px; background: #1C1C1C; padding: 14px 18px; text-align: left; }
+  .att-card { border: 1px solid rgba(255,255,255,0.1); }
+  .att-head, .slip-eyebrow { font-size: 10px; letter-spacing: 1.8px; color: #D9A441; font-weight: 600; }
+  .att-list { margin-top: 6px; }
+  .att-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.08); }
+  .att-row:first-child { border-top: none; }
+  .att-dot { width: 9px; height: 9px; border-radius: 50%; background: #D9A441; flex-shrink: 0; }
+  .att-row.now .att-dot { box-shadow: 0 0 0 4px rgba(217,164,65,0.22); }
+  .att-main { flex: 1; min-width: 0; }
+  .att-label { font-size: 13px; font-weight: 600; color: #F4F1EA; }
+  .att-loc { font-size: 12px; color: #B3ADA3; margin-top: 2px; overflow-wrap: anywhere; }
+  .att-jam { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; font-weight: 700; color: #F4F1EA; letter-spacing: 0.3px; }
+  .att-cap { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: #B3ADA3; }
+  .att-cap i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .slip-card { border: 1px solid rgba(217,164,65,0.55); padding: 16px 18px 18px; }
+  .slip-top { display: flex; align-items: center; gap: 12px; }
+  .slip-ico { width: 40px; height: 40px; border-radius: 50%; background: rgba(217,164,65,0.14); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .slip-ico svg { width: 20px; height: 20px; stroke: #E8B95E; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .slip-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 700; color: #F4F1EA; margin-top: 1px; }
+  .slip-thp { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 14px 0 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .slip-thp span { font-size: 12px; color: #B3ADA3; }
+  .slip-thp b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 700; color: #E8B95E; letter-spacing: 0.3px; }
+  .slip-btn { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 12px; background: #D9A441; color: #141414; font-size: 14px; font-weight: 700; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -2052,17 +2076,18 @@ async function submitPinInti() {
     const el = document.getElementById('payrollSlipBox');
     if (!el || !data || Array.isArray(data) || !data.report_url) return;
     el.style.display = 'block';
-    el.style.cssText += "background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:12px 14px;";
+    el.className = 'slip-card';
     const thpFormatted = 'Rp ' + Math.round(Number(data.thp || 0)).toLocaleString('id-ID');
     el.innerHTML = `
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-        <span style="font-size:16px;">💰</span>
-        <span style="font-size:13px; font-weight:700; color:#92400e;">Slip Gaji ${NAMA_BULAN_ID[data.bulan]} ${data.tahun}</span>
+      <div class="slip-top">
+        <span class="slip-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg></span>
+        <div>
+          <div class="slip-eyebrow">SLIP GAJI</div>
+          <div class="slip-title">${NAMA_BULAN_ID[data.bulan]} ${data.tahun}</div>
+        </div>
       </div>
-      <div style="font-size:12px; color:#78716c; margin-bottom:8px;">THP: <strong>${thpFormatted}</strong></div>
-      <a href="${data.report_url}" target="_blank" style="display:block; text-align:center; padding:8px; font-size:12px; font-weight:700; border-radius:8px; background:#f59e0b; color:#fff; text-decoration:none;">
-        Lihat Slip Gaji
-      </a>
+      <div class="slip-thp"><span>Take Home Pay</span><b>${thpFormatted}</b></div>
+      <a class="slip-btn" href="${data.report_url}" target="_blank" rel="noopener">Lihat Slip Gaji</a>
     `;
   }
 
@@ -2076,31 +2101,34 @@ async function submitPinInti() {
     }
 
     el.style.display = 'block';
-    el.style.cssText += "background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px;";
+    el.className = 'att-card';
 
     // Timeline absensi hari ini: Masuk -> Istirahat -> Masuk Lagi -> Pulang.
     // Cuma render baris yang jamnya udah keisi, biar otomatis nambah tiap tahap kelewat.
     const rows = [
-      ['🕒', 'Masuk', data.jamMasuk, data.lokasiMasuk],
-      ['🍽️', 'Istirahat', data.jamIstirahat, data.lokasiIstirahat],
-      ['▶️', 'Masuk Lagi', data.jamMasuk2, data.lokasiMasuk2],
-      ['🏁', 'Pulang', data.jamPulang, data.lokasiPulang],
-    ].filter(r => r[2]);
+      ['Masuk', data.jamMasuk, data.lokasiMasuk],
+      ['Istirahat', data.jamIstirahat, data.lokasiIstirahat],
+      ['Masuk Lagi', data.jamMasuk2, data.lokasiMasuk2],
+      ['Pulang', data.jamPulang, data.lokasiPulang],
+    ].filter(r => r[1]);
 
-    const rowsHtml = rows.map(([icon, label, jam, lokasi], i) => `
-      <div style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#334155; ${i > 0 ? 'margin-top:4px;' : ''}">
-        <span>${icon}</span>
-        <span><strong>${label}</strong> ${jam} • ${lokasi || '-'}</span>
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rowsHtml = rows.map(([label, jam, lokasi], i) => `
+      <div class="att-row${i === rows.length - 1 ? ' now' : ''}">
+        <span class="att-dot"></span>
+        <div class="att-main"><div class="att-label">${label}</div><div class="att-loc">${esc(lokasi || '-')}</div></div>
+        <div class="att-jam">${esc(jam)}</div>
       </div>`).join('');
 
     const CAPTION_BY_STATUS = {
-      SUDAH_MASUK: '🟢 Sedang bekerja, belum istirahat.',
-      ISTIRAHAT: '🟠 Sedang istirahat.',
-      SUDAH_MASUK_2: '🟢 Sedang bekerja, belum absen pulang.',
+      SUDAH_MASUK: ['#7FE0B8', 'Sedang bekerja, belum istirahat.'],
+      ISTIRAHAT: ['#F2C063', 'Sedang istirahat.'],
+      SUDAH_MASUK_2: ['#7FE0B8', 'Sedang bekerja, belum absen pulang.'],
     };
-    const caption = CAPTION_BY_STATUS[data.status];
+    const cap = CAPTION_BY_STATUS[data.status];
 
-    el.innerHTML = rowsHtml + (caption ? `<div style="font-size:11px; color:#64748b; margin-top:4px;">${caption}</div>` : '');
+    el.innerHTML = '<div class="att-head">KEHADIRAN HARI INI</div><div class="att-list">' + rowsHtml + '</div>' +
+      (cap ? `<div class="att-cap"><i style="background:${cap[0]}"></i>${cap[1]}</div>` : '');
   }
 
   async function loadApprovalIssues(qrId) {
