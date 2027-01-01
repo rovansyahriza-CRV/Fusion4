@@ -112,7 +112,7 @@
     background: #fff; border-radius: 18px; padding: 28px 24px; width: 100%; max-width: 340px;
     text-align: center;
   }
-  #pinModal .pin-icon { font-size: 32px; margin-bottom: 8px; }
+  #pinModal .pin-icon { margin-bottom: 8px; color: var(--orange); } #pinModal .pin-icon .ik { margin-right: 0; width: 30px; height: 30px; }
   #pinModal h3 { margin: 0 0 6px; font-size: 18px; color: var(--charcoal); }
   #pinModal p { margin: 0 0 18px; font-size: 13px; color: var(--text-muted); }
   .pin-wrapper { position: relative; width: 100%; max-width: 290px; margin: 0 auto 18px; cursor: pointer; }
@@ -353,18 +353,18 @@
   </script>
 
   <div class="btn-ganti" id="btnGantiPin">Ganti PIN / Bukan Anda?</div>
-  <a href="javascript:void(0)" id="btnLihatPin" style="display:block; text-align:center; margin:0 16px 10px; font-size:13px; color:var(--text-muted); text-decoration:none;">🔢 Lihat PIN saya</a>
-  <a href="change-password.html" id="linkGantiPassword" target="_blank" style="display:block; text-align:center; margin:0 16px 16px; font-size:13px; color:var(--text-muted); text-decoration:none;">🔑 Ganti Password Absen</a>
+  <a href="javascript:void(0)" id="btnLihatPin" style="display:block; text-align:center; margin:0 16px 10px; font-size:13px; color:var(--text-muted); text-decoration:none;"><i data-ik="eye" data-ukuran="16"></i>Lihat PIN saya</a>
+  <a href="change-password.html" id="linkGantiPassword" target="_blank" style="display:block; text-align:center; margin:0 16px 16px; font-size:13px; color:var(--text-muted); text-decoration:none;"><i data-ik="lock" data-ukuran="16"></i>Ganti Password Absen</a>
   <div class="footer-copyright">© PT. Bilal Mitra Aryatama</div>
 </div>
 
 <div id="pinOverlay">
   <div id="pinModal">
-    <div class="pin-icon">🔒</div>
+    <div class="pin-icon"><i data-ik="lock" data-ukuran="30"></i></div>
     <h3>Verifikasi PIN</h3>
     <p id="pinModalKet">Masukkan PIN Anda untuk menampilkan badge.</p>
     <div id="sjLoginBox" style="display:none; margin-bottom:18px;">
-      <button type="button" id="btnSjLogin" style="width:100%; padding:14px; border:none; border-radius:12px; background:var(--orange); color:#fff; font-size:15px; font-weight:700; cursor:pointer;">👆 Buka dengan Sidik Jari</button>
+      <button type="button" id="btnSjLogin" style="width:100%; padding:14px; border:none; border-radius:12px; background:var(--orange); color:#fff; font-size:15px; font-weight:700; cursor:pointer;">Buka dengan Sidik Jari</button>
       <div id="sjLoginMsg" style="display:none; margin-top:8px; font-size:12px; line-height:1.5; color:#C0392B;"></div>
       <div style="margin-top:14px; font-size:12px; line-height:1.5; color:var(--text-muted);">Bukan HP Anda / HP pinjaman? Ketik <b>PIN Anda sendiri</b> di bawah.</div>
     </div>
@@ -395,17 +395,18 @@
 
 <div id="lihatPinOverlay" style="display:none; position:fixed; inset:0; background:rgba(61,61,61,0.55); align-items:center; justify-content:center; z-index:110; padding:20px;">
   <div style="background:#fff; border-radius:18px; padding:24px 20px; width:100%; max-width:320px; box-sizing:border-box; text-align:center;">
-    <div style="font-size:28px; margin-bottom:6px;">🔢</div>
+    <div style="margin-bottom:6px; color:var(--orange); line-height:0;"><i data-ik="eye" data-ukuran="30"></i></div>
     <h3 style="margin:0 0 6px; font-size:17px; color:var(--charcoal);">PIN Anda</h3>
     <div id="lihatPinIsi" style="font-family:monospace; font-size:34px; font-weight:700; letter-spacing:6px; color:var(--charcoal); margin:10px 0 6px;">------</div>
     <div id="lihatPinKet" style="font-size:12px; line-height:1.5; color:var(--text-muted);">Jangan dibagikan ke siapa pun. Akan tertutup otomatis.</div>
     <button type="button" id="lihatPinTutup" style="margin-top:16px; width:100%; padding:12px; border:none; border-radius:12px; background:var(--charcoal); color:#fff; font-size:14px; font-weight:600; cursor:pointer;">Tutup</button>
   </div>
 </div>
+<style>#pinModal .ik-dot-ok,#sidikJariOverlay .ik-dot-ok,#lihatPinOverlay .ik-dot-ok{background:#178A4C;box-shadow:0 0 0 3px rgba(23,138,76,.18)} #pinModal .ik-dot-fail,#sidikJariOverlay .ik-dot-fail,#lihatPinOverlay .ik-dot-fail{background:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.18)} #pinModal .ik-dot-warn,#sidikJariOverlay .ik-dot-warn,#lihatPinOverlay .ik-dot-warn{background:#B8860B;box-shadow:0 0 0 3px rgba(184,134,11,.18)} #pinModal .ik-dot-info,#sidikJariOverlay .ik-dot-info,#lihatPinOverlay .ik-dot-info{background:#E8562C;box-shadow:0 0 0 3px rgba(232,86,44,.18)}  #sjLoginBox .ik{margin-right:9px} #btnLihatPin .ik,#linkGantiPassword .ik{margin-right:6px;vertical-align:-3px}</style>
 <style>#sjBtnLanjut:disabled { opacity: 0.45; cursor: default; }</style>
 <div id="sidikJariOverlay" style="display:none; position:fixed; inset:0; background:rgba(61,61,61,0.55); align-items:center; justify-content:center; z-index:100; padding:20px;">
   <div style="background:#fff; border-radius:18px; padding:24px 20px; width:100%; max-width:340px; box-sizing:border-box; text-align:center;">
-    <div id="sjIcon" style="font-size:30px; margin-bottom:6px;">👆</div>
+    <div id="sjIcon" style="margin-bottom:6px; color:var(--orange); line-height:0;"></div>
     <h3 id="sjJudul" style="margin:0 0 6px; font-size:17px; color:var(--charcoal);">Daftarkan Sidik Jari</h3>
     <div id="sjIsi">
       <p style="margin:0 0 12px; font-size:13px; color:var(--text-muted); line-height:1.5;">Sidik jari hanya berlaku di <b>HP ini</b>:<br><b id="sjNamaHp">-</b></p>
@@ -1119,7 +1120,7 @@ setTimeout(() => {
 // Muncul di layar PIN hanya kalau HP ini punya sidik jari aktif. PIN selalu tetap bisa dipakai
 // (HP pinjaman, HP belum aktif, sidik jari gagal).
 let sjLoginSedangJalan = false;
-function sjLoginLabel() { return SJ_ISTILAH.ikon + ' Buka dengan ' + SJ_ISTILAH.nama; }
+function sjLoginLabel() { return f4Ikon(SJ_ISTILAH.ikonNama) + 'Buka dengan ' + SJ_ISTILAH.nama; }
 
 async function siapkanLoginSidikJari(otomatis) {
   const box = document.getElementById('sjLoginBox');
@@ -1133,7 +1134,7 @@ async function siapkanLoginSidikJari(otomatis) {
     if (error || !data || !data.aktif) return;
   } catch (e) { return; }
   const btn = document.getElementById('btnSjLogin');
-  btn.innerText = sjLoginLabel();
+  btn.innerHTML = sjLoginLabel();
   btn.onclick = () => jalankanLoginSidikJari(false);
   document.getElementById('sjLoginMsg').style.display = 'none';
   box.style.display = 'block';
@@ -1149,7 +1150,7 @@ async function jalankanLoginSidikJari(otomatis) {
   const btn = document.getElementById('btnSjLogin');
   const msg = document.getElementById('sjLoginMsg');
   btn.disabled = true;
-  btn.innerText = SJ_ISTILAH.menunggu;
+  btn.textContent = SJ_ISTILAH.menunggu;
   msg.style.display = 'none';
   let hasil;
   try {
@@ -1159,7 +1160,7 @@ async function jalankanLoginSidikJari(otomatis) {
   }
   sjLoginSedangJalan = false;
   btn.disabled = false;
-  btn.innerText = sjLoginLabel();
+  btn.innerHTML = sjLoginLabel();
   if (hasil && hasil.status === 'OK' && hasil.token) {
     badgeTokenSet(hasil.token);
     await tampilkanBadge(hasil, null);
@@ -1221,11 +1222,11 @@ async function refreshSidikJariLine() {
     if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent || '')) {
       let teks;
       if (badgeBrowserDalamApp()) {
-        teks = '👆 Untuk sidik jari / Face ID, buka Badge ini di <b>Safari atau Chrome</b> (bukan dari dalam WhatsApp atau aplikasi lain). Salin link-nya lalu tempel di Safari / Chrome.';
+        teks = f4Titik('warn') + 'Untuk sidik jari / Face ID, buka Badge ini di <b>Safari atau Chrome</b> (bukan dari dalam WhatsApp atau aplikasi lain). Salin link-nya lalu tempel di Safari / Chrome.';
       } else if (typeof SimpleWebAuthnBrowser === 'undefined') {
-        teks = '👆 Fitur sidik jari / Face ID belum termuat (koneksi internet kurang baik atau layanannya terblokir). Muat ulang halaman, atau coba ganti jaringan.';
+        teks = f4Titik('warn') + 'Fitur sidik jari / Face ID belum termuat (koneksi internet kurang baik atau layanannya terblokir). Muat ulang halaman, atau coba ganti jaringan.';
       } else {
-        teks = '👆 HP / browser ini belum siap sidik jari / Face ID. Pastikan kunci layar dan sidik jari / Face ID sudah aktif di Pengaturan HP, lalu muat ulang Badge. Kalau sudah, buka dari Safari / Chrome.';
+        teks = f4Titik('warn') + 'HP / browser ini belum siap sidik jari / Face ID. Pastikan kunci layar dan sidik jari / Face ID sudah aktif di Pengaturan HP, lalu muat ulang Badge. Kalau sudah, buka dari Safari / Chrome.';
       }
       let kode = '';
       try { kode = await sjDiagnosa(); } catch (e) {}
@@ -1245,29 +1246,29 @@ async function refreshSidikJariLine() {
 
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   if (st.diHpIni) {
-    line.innerHTML = '<span style="color:#178A4C; font-weight:700;">👆 Sidik Jari aktif</span>' + (st.perangkat ? ' · ' + esc(st.perangkat) : '');
+    line.innerHTML = '<span style="color:#178A4C; font-weight:700;">' + f4Titik('ok') + 'Sidik Jari aktif</span>' + (st.perangkat ? ' · ' + esc(st.perangkat) : '');
   } else if (st.terdaftar) {
     const modelIni = await sjNamaPerangkat();
     const modelSama = st.perangkat && modelIni && sjModelDariLabel(st.perangkat) === String(modelIni).trim();
     const browserDaftar = sjBrowserDariLabel(st.perangkat);
     if (modelSama && browserDaftar && browserDaftar === sjNamaBrowser()) {
-      line.innerHTML = '👆 Sidik jari terdaftar di ' + esc(browserDaftar) + ' (' + esc(sjModelDariLabel(st.perangkat)) + '), tapi browser ini tidak lagi mengenali HP Anda (data browser kemungkinan terhapus). Minta reset ke HR/PIC lalu daftar ulang.';
+      line.innerHTML = f4Titik('warn') + 'Sidik jari terdaftar di ' + esc(browserDaftar) + ' (' + esc(sjModelDariLabel(st.perangkat)) + '), tapi browser ini tidak lagi mengenali HP Anda (data browser kemungkinan terhapus). Minta reset ke HR/PIC lalu daftar ulang.';
     } else if (modelSama && browserDaftar) {
-      line.innerHTML = '👆 Sidik jari terdaftar di <b>' + esc(browserDaftar) + '</b> (' + esc(sjModelDariLabel(st.perangkat)) + '). ' +
+      line.innerHTML = f4Titik('warn') + 'Sidik jari terdaftar di <b>' + esc(browserDaftar) + '</b> (' + esc(sjModelDariLabel(st.perangkat)) + '). ' +
         'Buka Badge dari <b>' + esc(browserDaftar) + '</b>, bukan dari browser ini. Kalau sudah begitu dan tetap muncul, atau browser itu sudah tidak dipakai, minta reset ke HR/PIC.';
     } else {
-    line.innerHTML = '👆 Sidik jari terdaftar di ' + (modelSama ? 'browser lain di HP ini' : 'HP lain') + (st.perangkat ? ' (' + esc(st.perangkat) + ')' : '') + '. ' +
+    line.innerHTML = f4Titik('warn') + 'Sidik jari terdaftar di ' + (modelSama ? 'browser lain di HP ini' : 'HP lain') + (st.perangkat ? ' (' + esc(st.perangkat) + ')' : '') + '. ' +
       (modelSama
         ? 'Buka Badge dari browser yang dulu dipakai mendaftar (Chrome/Safari atau ikon di layar utama, bukan dari dalam WhatsApp). Kalau sudah begitu dan tetap muncul, minta reset ke HR/PIC.'
         : 'Ganti HP? Minta reset ke HR/PIC.');
     }
   } else if (st.hpDipakaiOrangLain) {
-    line.innerHTML = '👆 HP ini sudah dipakai sidik jari orang lain.';
+    line.innerHTML = f4Titik('warn') + 'HP ini sudah dipakai sidik jari orang lain.';
   } else {
     if (badgeBrowserDalamApp()) {
-      line.innerHTML = '👆 Sidik jari belum aktif. Buka Badge ini di <b>Chrome / Safari</b> (bukan dari dalam WhatsApp atau aplikasi lain) lalu daftarkan, supaya tidak hilang nanti.';
+      line.innerHTML = f4Titik('warn') + 'Sidik jari belum aktif. Buka Badge ini di <b>Chrome / Safari</b> (bukan dari dalam WhatsApp atau aplikasi lain) lalu daftarkan, supaya tidak hilang nanti.';
     } else {
-      line.innerHTML = '👆 Sidik jari belum aktif · <a href="javascript:void(0)" id="linkDaftarSidikJari" style="color:var(--orange); font-weight:700; text-decoration:underline;">Daftarkan</a>';
+      line.innerHTML = f4Titik('info') + 'Sidik jari belum aktif · <a href="javascript:void(0)" id="linkDaftarSidikJari" style="color:var(--orange); font-weight:700; text-decoration:underline;">Daftarkan</a>';
       document.getElementById('linkDaftarSidikJari').onclick = bukaDaftarSidikJari;
     }
   }
@@ -1279,7 +1280,7 @@ async function bukaDaftarSidikJari() {
   const ov = document.getElementById('sidikJariOverlay');
   const cek1 = document.getElementById('sjCek1'), cek2 = document.getElementById('sjCek2');
   const btn = document.getElementById('sjBtnLanjut'), pesan = document.getElementById('sjPesan');
-  document.getElementById('sjIcon').innerText = '👆';
+  document.getElementById('sjIcon').innerHTML = f4Ikon(SJ_ISTILAH.ikonNama, 30).replace('margin-right:9px', '');
   document.getElementById('sjJudul').innerText = 'Daftarkan Sidik Jari';
   document.getElementById('sjIsi').style.display = 'block';
   document.getElementById('sjNamaHp').innerText = await sjNamaPerangkat();
@@ -1310,7 +1311,7 @@ async function bukaDaftarSidikJari() {
       hasil = { status: 'ERROR', message: e.message };
     }
     if (hasil && hasil.status === 'OK') {
-      document.getElementById('sjIcon').innerText = '✅';
+      document.getElementById('sjIcon').innerHTML = f4Ikon('check', 30);
       sjTerapkanIstilah(ov);
       document.getElementById('sjJudul').innerText = SJ_ISTILAH.nama + ' Aktif';
       document.getElementById('sjIsi').style.display = 'none';
@@ -1321,7 +1322,7 @@ async function bukaDaftarSidikJari() {
       return;
     }
     if (hasil && (hasil.status === 'HP_DIPAKAI' || hasil.status === 'SUDAH_TERDAFTAR')) {
-      document.getElementById('sjIcon').innerText = '⛔';
+      document.getElementById('sjIcon').innerHTML = f4Ikon('x', 30);
       document.getElementById('sjJudul').innerText = 'Tidak Bisa Didaftarkan';
       document.getElementById('sjIsi').style.display = 'none';
       btn.style.display = 'none';
@@ -3796,5 +3797,6 @@ async function toggleWalletRequestDetail(refno, toggleEl) {
     });
   }
 </script>
+<script>f4PasangIkon(document);</script>
 </body>
 </html>

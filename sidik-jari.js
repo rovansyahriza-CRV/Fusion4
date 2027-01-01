@@ -11,7 +11,7 @@ const SJ_URL = 'https://nhmpwjriextmbotmvvbu.supabase.co/functions/v1/sidik-jari
 const SJ_ISTILAH = (function () {
   const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const jari = { nama: 'Sidik Jari', kecil: 'sidik jari', ikon: '👆', aksi: 'Tempel jari Anda', lokasi: 'di sensor HP',
+  const jari = { nama: 'Sidik Jari', kecil: 'sidik jari', ikon: '', ikonNama: 'finger', aksi: 'Tempel jari Anda', lokasi: 'di sensor HP',
                  tombolDaftar: 'Lanjut Tempel Jari', menunggu: 'Menunggu sidik jari...' };
   if (!ios) return jari;
   const layarKecil = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) <= 667;
@@ -19,8 +19,68 @@ const SJ_ISTILAH = (function () {
     return Object.assign({}, jari, { nama: 'Touch ID', kecil: 'Touch ID', lokasi: 'di tombol Home',
                                      tombolDaftar: 'Lanjut Touch ID', menunggu: 'Menunggu Touch ID...' });
   }
-  return { nama: 'Face ID', kecil: 'Face ID', ikon: '🙂', aksi: 'Lihat ke layar HP', lokasi: 'Face ID akan memindai wajah Anda',
+  return { nama: 'Face ID', kecil: 'Face ID', ikon: '', ikonNama: 'face', aksi: 'Lihat ke layar HP', lokasi: 'Face ID akan memindai wajah Anda',
            tombolDaftar: 'Lanjut Face ID', menunggu: 'Menunggu Face ID...' };
+})();
+
+// ---- Ikon garis formal (dipakai Absensi & Digital Badge; pengganti emoji) ----
+const F4_IKON = {
+  face: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1.5M15 10v1.5M12 10v3.5h-.8M9 16c1.7 1.3 4.3 1.3 6 0',
+  finger: 'M12 11v4a6 6 0 0 1-1 3M8 14v1a10 10 0 0 0 1.5 5M16 15c0 2-.3 3.7-1 5.2M5 11a7 7 0 0 1 14 0M3 8a10 10 0 0 1 18 0M8.5 9.5a4 4 0 0 1 7 0',
+  cam: 'M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1',
+  truck: 'M1 6h13v10H1zM14 10h4l3 3v3h-7zM5.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  refresh: 'M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18.5 2v4h-4M5.5 22v-4h4',
+  check: 'M20 6L9 17l-5-5',
+  x: 'M18 6L6 18M6 6l12 12',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  door: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  pin: 'M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  warn: 'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+  swap: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4'
+};
+// Ikon SVG (string HTML). Warna ikut warna teks (currentColor); ukuran via argumen (px) atau gaya .ik.
+function f4Ikon(nama, ukuran) {
+  const d = F4_IKON[nama];
+  if (!d) return '';
+  const u = ukuran ? ' style="width:' + ukuran + 'px;height:' + ukuran + 'px"' : '';
+  return '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"' + u + '><path d="' + d + '"/></svg>';
+}
+// Titik status berwarna: ok (hijau), fail (merah), warn (kuning), info (emas).
+function f4Titik(jenis) { return '<span class="ik-dot ik-dot-' + (jenis || 'info') + '" aria-hidden="true"></span>'; }
+const F4_EMOJI_TITIK = { '✅': 'ok', '🟢': 'ok', '❌': 'fail', '🔴': 'fail', '⛔': 'fail', '⚠️': 'warn', '⚠': 'warn', '📴': 'warn',
+  '🔒': 'warn', '💡': 'warn', '📡': 'warn', '🔄': 'info', '📍': 'info', '🛰️': 'info', '🛰': 'info' };
+function f4Esc(t) {
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+// Teks polos (boleh berawalan emoji status) -> HTML aman: emoji di awal jadi titik warna, baris baru jadi <br>.
+function f4Teks(teks) {
+  let s = String(teks == null ? '' : teks);
+  let titik = '';
+  const m = s.match(/^(✅|🟢|❌|🔴|⛔|⚠️|⚠|📴|🔒|💡|📡|🔄|📍|🛰️|🛰)\s*/);
+  if (m) { titik = f4Titik(F4_EMOJI_TITIK[m[1]]); s = s.slice(m[0].length); }
+  return titik + f4Esc(s).replace(/\n/g, '<br>');
+}
+// Ganti <i data-ik="nama"></i> dengan ikon SVG-nya.
+function f4PasangIkon(akar) {
+  (akar || document).querySelectorAll('[data-ik]').forEach(function (el) {
+    el.outerHTML = f4Ikon(el.getAttribute('data-ik'), el.getAttribute('data-ukuran'));
+  });
+}
+(function () {
+  if (typeof document === 'undefined' || document.getElementById('f4IkonGaya')) return;
+  const st = document.createElement('style');
+  st.id = 'f4IkonGaya';
+  st.textContent =
+    '.ik{width:20px;height:20px;flex-shrink:0;vertical-align:-4px;margin-right:9px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}' +
+    '.ik-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:10px;vertical-align:1px;flex-shrink:0}' +
+    '.ik-dot-ok{background:#7FE0B8;box-shadow:0 0 0 3px rgba(127,224,184,.22)}' +
+    '.ik-dot-fail{background:#FF8A80;box-shadow:0 0 0 3px rgba(255,138,128,.22)}' +
+    '.ik-dot-warn{background:#F2C063;box-shadow:0 0 0 3px rgba(242,192,99,.22)}' +
+    '.ik-dot-info{background:#E8B95E;box-shadow:0 0 0 3px rgba(232,185,94,.22)}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 
 // Ganti kata "sidik jari" (termasuk pesan dari server) sesuai istilah HP ini.
@@ -28,7 +88,7 @@ function sjTeks(teks) {
   const s = String(teks == null ? '' : teks);
   if (SJ_ISTILAH.nama === 'Sidik Jari') return s;
   return s.replace(/Sidik Jari/g, SJ_ISTILAH.nama).replace(/[Ss]idik jari/g, SJ_ISTILAH.kecil)
-          .replace(/tempel jari/gi, SJ_ISTILAH.nama).replace(/👆/g, SJ_ISTILAH.ikon);
+          .replace(/tempel jari/gi, SJ_ISTILAH.nama).replace(/👆\s*/g, '');
 }
 
 // Terapkan sjTeks ke semua teks di dalam elemen (popup, kartu, baris status).
