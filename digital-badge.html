@@ -1216,7 +1216,22 @@ async function refreshSidikJariLine() {
   const d = window.currentBadgeData;
   const token = badgeTokenGet();
   if (!d || d.offline || !token || navigator.onLine === false || typeof sjDidukung !== 'function') return;
-  if (!(await sjDidukung())) return;
+  if (!(await sjDidukung())) {
+    // Di HP, jangan diam saja: kasih tahu kenapa tautan Daftarkan tidak ada.
+    if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent || '')) {
+      let teks;
+      if (badgeBrowserDalamApp()) {
+        teks = '👆 Untuk sidik jari / Face ID, buka Badge ini di <b>Safari atau Chrome</b> (bukan dari dalam WhatsApp atau aplikasi lain). Salin link-nya lalu tempel di Safari / Chrome.';
+      } else if (typeof SimpleWebAuthnBrowser === 'undefined') {
+        teks = '👆 Fitur sidik jari / Face ID belum termuat (koneksi internet kurang baik atau layanannya terblokir). Muat ulang halaman, atau coba ganti jaringan.';
+      } else {
+        teks = '👆 HP / browser ini belum siap sidik jari / Face ID. Pastikan kunci layar dan sidik jari / Face ID sudah aktif di Pengaturan HP, lalu muat ulang Badge. Kalau sudah, buka dari Safari / Chrome.';
+      }
+      line.innerHTML = teks;
+      line.style.display = 'block';
+    }
+    return;
+  }
   await badgeDeviceSiap;
   let st;
   try {
