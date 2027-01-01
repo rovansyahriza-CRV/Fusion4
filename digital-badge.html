@@ -2194,16 +2194,74 @@ async function submitPinInti() {
     document.getElementById('ttdQrKode').innerText = it.kode;
     const holder = document.getElementById('ttdQrHolder'); holder.innerHTML = '';
     new QRCode(holder, { text: ttdLink(it.kode), width: 220, height: 220, colorDark: '#3D3D3D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    const ketLama = document.getElementById('ttdQrKetSimpan'); if (ketLama) ketLama.remove();
+    ttdQrSiapkanGambar(it.kode);
     document.getElementById('ttdQrOverlay').style.display = 'flex';
   }
   document.getElementById('ttdQrTutup').onclick = () => { document.getElementById('ttdQrOverlay').style.display = 'none'; };
-  document.getElementById('ttdQrUnduh').onclick = () => {
-    const cv = document.querySelector('#ttdQrHolder canvas');
-    const img = document.querySelector('#ttdQrHolder img');
-    const url = cv ? cv.toDataURL('image/png') : (img ? img.src : '');
-    if (!url) return;
-    const a = document.createElement('a'); a.href = url; a.download = 'qr-' + document.getElementById('ttdQrKode').innerText + '.png'; a.click();
+  // Unduh QR: di HP, atribut download pada data-URL sering diabaikan (iPhone / browser dalam aplikasi).
+  // Urutan: 1) lembar Bagikan/Simpan bawaan HP (Simpan ke Foto / File), 2) unduh lewat blob, 3) tampilkan gambar untuk ditahan lama.
+  let ttdQrBlob = null;
+  function ttdQrSiapkanGambar(kode) {
+    ttdQrBlob = null;
+    setTimeout(() => {
+      try {
+        const cv = document.querySelector('#ttdQrHolder canvas');
+        const im = document.querySelector('#ttdQrHolder img');
+        const src = cv || im;
+        if (!src) return;
+        const w = src.width || 220, h = src.height || 220, m = 24;
+        const out = document.createElement('canvas');
+        out.width = w + m * 2; out.height = h + m * 2;
+        const cx = out.getContext('2d');
+        cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, out.width, out.height);
+        cx.drawImage(src, m, m, w, h);
+        out.toBlob(bl => { if (bl) ttdQrBlob = bl; }, 'image/png');
+      } catch (e) { console.warn('ttdQrSiapkanGambar:', e.message); }
+    }, 150);
+  }
+  document.getElementById('ttdQrUnduh').onclick = async () => {
+    const kode = document.getElementById('ttdQrKode').innerText;
+    const nama = 'qr-' + kode + '.png';
+    if (!ttdQrBlob) { ttdQrTampilkanGambar(); return; }
+    try {
+      const file = new File([ttdQrBlob], nama, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'QR Tanda Tangan Digital ' + kode });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // pengguna menutup lembar Bagikan
+    }
+    try {
+      const url = URL.createObjectURL(ttdQrBlob);
+      const a = document.createElement('a'); a.href = url; a.download = nama;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e) {}
+    // Di HP tertentu unduhan diam-diam gagal: selalu sediakan gambar yang bisa disimpan manual.
+    if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent || '')) ttdQrTampilkanGambar();
   };
+  function ttdQrTampilkanGambar() {
+    const holder = document.getElementById('ttdQrHolder');
+    if (!ttdQrBlob) {
+      const cv = holder.querySelector('canvas');
+      if (!cv) return;
+      holder.innerHTML = '<img alt="QR" style="width:220px;height:220px;display:block;">';
+      holder.firstChild.src = cv.toDataURL('image/png');
+    } else {
+      holder.innerHTML = '<img alt="QR" style="width:220px;height:220px;display:block;">';
+      holder.firstChild.src = URL.createObjectURL(ttdQrBlob);
+    }
+    let ket = document.getElementById('ttdQrKetSimpan');
+    if (!ket) {
+      ket = document.createElement('div'); ket.id = 'ttdQrKetSimpan';
+      ket.style.cssText = 'font-size:12px; line-height:1.5; color:var(--text-muted); margin-top:8px;';
+      holder.insertAdjacentElement('afterend', ket);
+    }
+    ket.textContent = 'Tahan lama pada gambar QR, lalu pilih Simpan gambar / Tambahkan ke Foto.';
+  }
+
   async function loadTtdSaya() {
     const wrap = document.getElementById('ttdSayaWrap'), box = document.getElementById('ttdSayaBox');
     const token = badgeTokenGet();
