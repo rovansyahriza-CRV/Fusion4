@@ -67,6 +67,28 @@ async function sjNamaPerangkat() {
   return (navigator.platform || 'Perangkat').slice(0, 40);
 }
 
+// Nama browser / aplikasi yang sedang dipakai (ikut dicatat saat daftar, supaya pesan "terdaftar di
+// browser lain" bisa menyebut browser yang benar). Cuma label, bukan pengaman.
+function sjNamaBrowser() {
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const standalone = (typeof navigator !== 'undefined' && navigator.standalone) ||
+    (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (standalone) return 'Aplikasi layar utama';
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua)) return 'Browser dalam aplikasi';
+  if (/EdgiOS|EdgA|Edg\//.test(ua)) return 'Edge';
+  if (/FxiOS|Firefox/.test(ua)) return 'Firefox';
+  if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+  if (/OPR\/|OPiOS/.test(ua)) return 'Opera';
+  if (/CriOS|Chrome/.test(ua)) return 'Chrome';
+  if (/Safari/.test(ua)) return 'Safari';
+  return 'Browser';
+}
+
+// "iPhone · Safari" -> simpan ini sebagai label perangkat. Label lama cuma "iPhone" (tanpa browser).
+async function sjLabelPerangkat() { return (await sjNamaPerangkat()) + ' · ' + sjNamaBrowser(); }
+function sjModelDariLabel(label) { return String(label || '').split(' · ')[0].trim(); }
+function sjBrowserDariLabel(label) { const a = String(label || '').split(' · '); return a.length > 1 ? a.slice(1).join(' · ').trim() : ''; }
+
 async function sjPanggil(body) {
   const res = await fetch(SJ_URL, {
     method: 'POST',
@@ -95,7 +117,7 @@ async function sjDaftar(token, device) {
   } catch (e) {
     return { status: 'BATAL', message: sjPesanError(e) };
   }
-  return sjPanggil({ aksi: 'daftar_verifikasi', token, device, label: await sjNamaPerangkat(), respon });
+  return sjPanggil({ aksi: 'daftar_verifikasi', token, device, label: await sjLabelPerangkat(), respon });
 }
 
 // Absen: hasil OK = { status:'OK', nama, qrCodeId, perangkat }.

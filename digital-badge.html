@@ -411,7 +411,7 @@
       <p style="margin:0 0 12px; font-size:13px; color:var(--text-muted); line-height:1.5;">Sidik jari hanya berlaku di <b>HP ini</b>:<br><b id="sjNamaHp">-</b></p>
       <label style="display:flex; gap:8px; text-align:left; font-size:13px; color:var(--charcoal); line-height:1.45; margin-top:8px;"><input type="checkbox" id="sjCek1" style="margin-top:3px;"> <span>Ini HP pribadi saya.</span></label>
       <label style="display:flex; gap:8px; text-align:left; font-size:13px; color:var(--charcoal); line-height:1.45; margin-top:8px;"><input type="checkbox" id="sjCek2" style="margin-top:3px;"> <span>Hanya sidik jari saya yang terdaftar di HP ini. Titip absen = pelanggaran disiplin.</span></label>
-      <div style="margin-top:12px; font-size:12px; color:#8A6508; background:#FBF3DC; border-radius:8px; padding:8px;">Ganti HP nanti → minta reset ke HR/PIC.</div>
+      <div style="margin-top:12px; font-size:12px; color:#8A6508; background:#FBF3DC; border-radius:8px; padding:8px; line-height:1.5;">Mulai sekarang buka Badge &amp; absen <b>selalu dari <span id="sjNamaBrowser">browser ini</span></b> (jangan berpindah browser).<br>Ganti HP / browser nanti → minta reset ke HR/PIC.</div>
     </div>
     <div id="sjPesan" style="display:none; margin-top:12px; font-size:13px; line-height:1.5; padding:10px; border-radius:8px; text-align:left;"></div>
     <button type="button" id="sjBtnLanjut" disabled style="width:100%; margin-top:14px; padding:13px; font-size:15px; font-weight:700; border:none; border-radius:12px; background:var(--orange); color:#fff; cursor:pointer;">Lanjut Tempel Jari</button>
@@ -1231,11 +1231,19 @@ async function refreshSidikJariLine() {
     line.innerHTML = '<span style="color:#178A4C; font-weight:700;">👆 Sidik Jari aktif</span>' + (st.perangkat ? ' · ' + esc(st.perangkat) : '');
   } else if (st.terdaftar) {
     const modelIni = await sjNamaPerangkat();
-    const modelSama = st.perangkat && modelIni && String(st.perangkat).trim() === String(modelIni).trim();
+    const modelSama = st.perangkat && modelIni && sjModelDariLabel(st.perangkat) === String(modelIni).trim();
+    const browserDaftar = sjBrowserDariLabel(st.perangkat);
+    if (modelSama && browserDaftar && browserDaftar === sjNamaBrowser()) {
+      line.innerHTML = '👆 Sidik jari terdaftar di ' + esc(browserDaftar) + ' (' + esc(sjModelDariLabel(st.perangkat)) + '), tapi browser ini tidak lagi mengenali HP Anda (data browser kemungkinan terhapus). Minta reset ke HR/PIC lalu daftar ulang.';
+    } else if (modelSama && browserDaftar) {
+      line.innerHTML = '👆 Sidik jari terdaftar di <b>' + esc(browserDaftar) + '</b> (' + esc(sjModelDariLabel(st.perangkat)) + '). ' +
+        'Buka Badge dari <b>' + esc(browserDaftar) + '</b>, bukan dari browser ini. Kalau sudah begitu dan tetap muncul, atau browser itu sudah tidak dipakai, minta reset ke HR/PIC.';
+    } else {
     line.innerHTML = '👆 Sidik jari terdaftar di ' + (modelSama ? 'browser lain di HP ini' : 'HP lain') + (st.perangkat ? ' (' + esc(st.perangkat) + ')' : '') + '. ' +
       (modelSama
         ? 'Buka Badge dari browser yang dulu dipakai mendaftar (Chrome/Safari atau ikon di layar utama, bukan dari dalam WhatsApp). Kalau sudah begitu dan tetap muncul, minta reset ke HR/PIC.'
         : 'Ganti HP? Minta reset ke HR/PIC.');
+    }
   } else if (st.hpDipakaiOrangLain) {
     line.innerHTML = '👆 HP ini sudah dipakai sidik jari orang lain.';
   } else {
@@ -1258,6 +1266,7 @@ async function bukaDaftarSidikJari() {
   document.getElementById('sjJudul').innerText = 'Daftarkan Sidik Jari';
   document.getElementById('sjIsi').style.display = 'block';
   document.getElementById('sjNamaHp').innerText = await sjNamaPerangkat();
+  document.getElementById('sjNamaBrowser').innerText = sjNamaBrowser();
   cek1.checked = false; cek2.checked = false;
   pesan.style.display = 'none';
   btn.style.display = 'block';
