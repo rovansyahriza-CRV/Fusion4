@@ -110,3 +110,17 @@ async function sjVerifikasi(token, device) {
   }
   return sjPanggil({ aksi: 'absen_verifikasi', token, device, respon });
 }
+
+// Buka Badge: tanpa sesi. Server mencari kunci lewat ID HP ini; kalau tanda tangan sah, keluar
+// token sesi Badge (sama seperti login PIN). Hasil OK = payload Badge + { token }.
+async function sjLogin(device) {
+  const r = await sjPanggil({ aksi: 'login_opsi', device });
+  if (!r || r.status !== 'OK') return r || { status: 'ERROR', message: 'Gagal memulai.' };
+  let respon;
+  try {
+    respon = await SimpleWebAuthnBrowser.startAuthentication({ optionsJSON: r.options });
+  } catch (e) {
+    return { status: 'BATAL', message: sjPesanError(e) };
+  }
+  return sjPanggil({ aksi: 'login_verifikasi', device, respon });
+}

@@ -2,7 +2,8 @@
 // db(nama, args)  -> hasil jsonb fungsi operational.<nama>(...)
 // wa              -> modul @simplewebauthn/server ({ generate..., verify... })
 // helpers         -> @simplewebauthn/server/helpers ({ isoBase64URL })
-// Aksi: daftar_opsi, daftar_verifikasi, absen_opsi, absen_verifikasi.
+// Aksi: daftar_opsi, daftar_verifikasi, absen_opsi, absen_verifikasi (butuh token sesi Badge),
+//       login_opsi, login_verifikasi (tanpa token: buka Badge pakai sidik jari di HP ini).
 
 // Alamat lama tetap diizinkan selama masa transisi ke domain fusion4app.com
 export const ORIGIN_SAH = ["https://rovansyahriza-crv.github.io", "https://fusion4app.com", "https://www.fusion4app.com"];
@@ -20,7 +21,43 @@ export function buatHandler({ db, wa, helpers, origins = ORIGIN_SAH, acak }) {
     const aksi = String(body && body.aksi || "");
     const token = String(body && body.token || "");
     const device = String(body && body.device || "").slice(0, 64);
-    if (!token || !device) return { status: "INVALID", message: "Permintaan tidak lengkap." };
+    const loginAksi = aksi === "login_opsi" || aksi === "login_verifikasi";
+    if ((!token && !loginAksi) || !device) return { status: "INVALID", message: "Permintaan tidak lengkap." };
+
+    // Buka Badge: kunci dicari lewat ID HP; sesi hanya terbit kalau tanda tangan sah.
+    if (loginAksi) {
+      if (aksi === "login_opsi") {
+        const t = tantanganBaru();
+        const r = await db("sj_login_mulai", [device, t.teks]);
+        if (!r || r.status !== "OK") return r;
+        const options = await wa.generateAuthenticationOptions({
+          rpID,
+          challenge: t.bytes,
+          allowCredentials: [{ id: r.credentialId, transports: r.transports ? String(r.transports).split(",") : undefined }],
+          userVerification: "required",
+          timeout: 120000
+        });
+        return { status: "OK", options };
+      }
+      const t = await db("sj_login_tantangan_pakai", [device]);
+      if (!t || t.status !== "OK") return t;
+      const gagalLogin = async (info) => {
+        await db("sj_login_catat_gagal", [device, "login: " + info]).catch(() => {});
+        return { status: "GAGAL", message: "Sidik jari tidak dikenali / dibatalkan." };
+      };
+      if (!body.respon || body.respon.id !== t.credentialId) return gagalLogin("credential beda");
+      let v;
+      try {
+        v = await wa.verifyAuthenticationResponse({
+          response: body.respon, expectedChallenge: t.challenge, expectedOrigin: origins, expectedRPID: rpID,
+          credential: { id: t.credentialId, publicKey: b64.toBuffer(t.publicKey), counter: Number(t.counter) || 0,
+                        transports: t.transports ? String(t.transports).split(",") : undefined },
+          requireUserVerification: true
+        });
+      } catch (e) { return gagalLogin(String(e.message || e).slice(0, 200)); }
+      if (!v || !v.verified) return gagalLogin("tidak terverifikasi");
+      return db("sj_login_ok", [t.credentialId, v.authenticationInfo.newCounter || 0, device]);
+    }
 
     const gagal = async (info, pesan) => {
       await db("sj_catat_gagal", [token, device, aksi + ": " + info]).catch(() => {});
