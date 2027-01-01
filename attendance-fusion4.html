@@ -7,7 +7,7 @@
 
 <!-- ===== PWA tags mulai ===== -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#243463">
+<meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fusion4">
@@ -21,17 +21,18 @@
 <script src="https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.3.0/dist/bundle/index.umd.min.js"></script>
 <script src="sidik-jari.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #ECEEF1; --surface: #FFFFFF; --surface-2: #F5F6F8;
-    --text: #12161C; --text-muted: #5B6472; --border: #DEE2E7;
-    --accent: #D9312E; --accent-dark: #B32220; --accent-bg: #FBEAEA;
-    --steel: #243463; --steel-light: #3C5089;
-    --success: #178A4C; --success-bg: #E5F6EC;
-    --danger: #D9312E; --danger-bg: #FCEAE8;
-    --warn: #B8860B; --warn-bg: #FBF3DC;
-    --radius-lg: 18px; --radius-md: 12px;
+    /* Tema Charcoal & Gold (selaras Digital Badge) */
+    --bg: #141414; --surface: #1C1C1C; --surface-2: #242424;
+    --text: #F4F1EA; --text-muted: #B3ADA3; --border: rgba(217,164,65,0.3);
+    --accent: #E8562C; --accent-dark: #C23F1B; --accent-bg: rgba(232,86,44,0.14);
+    --steel: #E8B95E; --steel-light: #D9A441;
+    --success: #7FE0B8; --success-bg: rgba(127,224,184,0.12);
+    --danger: #FF8A80; --danger-bg: rgba(255,138,128,0.13);
+    --warn: #F2C063; --warn-bg: rgba(242,192,99,0.12);
+    --radius-lg: 18px; --radius-md: 14px;
   }
   * { box-sizing: border-box; }
   body {
@@ -133,16 +134,55 @@
   .badge-masuk2{ background:#2563eb; } .badge-pulang{ background:#ef4444; }
 
   footer.hint { text-align:center; font-size:12px; color:var(--text-muted); margin-top:20px; line-height:1.5; }
+  /* ===== Tema Charcoal & Gold: penyesuaian komponen (selaras Digital Badge) ===== */
+  html { background: #141414; }
+  body { background: #141414; color: #F4F1EA; }
+  .brand-row { flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 18px; padding-top: 6px; }
+  .brand-logo { width: 84px; height: 84px; border-radius: 0; }
+  .brand-fallback { background: transparent; color: #D9A441; border: 1px solid rgba(217,164,65,0.5); border-radius: 50%; }
+  .eyebrow { justify-content: center; font-family: 'Inter', sans-serif; font-size: 10px; letter-spacing: 2.4px; color: #D9A441; font-weight: 600; }
+  .eyebrow::before { display: none; }
+  h1.title { font-family: 'Cormorant Garamond', Georgia, serif; text-transform: none; font-size: 30px; font-weight: 700; letter-spacing: 1px; color: #F4F1EA; line-height: 1.1; margin-top: 2px; }
+
+  .card { background: linear-gradient(170deg, #2A2A2A 0%, #1C1C1C 60%, #151515 100%); border: 1px solid rgba(217,164,65,0.4); border-radius: 20px; padding: 20px 18px; box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
+  .card-label { font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 1.8px; color: #D9A441; }
+  input[type="text"], input[type="password"] { background: #111111; color: #F4F1EA; border: 1.5px solid rgba(217,164,65,0.35); }
+  input::placeholder { color: #8A8580; }
+  input:focus { border-color: #D9A441; background: #111111; }
+
+  button { font-weight: 700; }
+  .btn-block { border-radius: 14px; min-height: 50px; }
+  .btn-accent { background: linear-gradient(90deg, #E8562C, #E9902F); color: #141414; }
+  .btn-primary { background: #D9A441; color: #141414; }
+  .btn-secondary { background: transparent; color: #E8B95E; border: 1px solid rgba(217,164,65,0.45); }
+
+  .banner-info { background: rgba(217,164,65,0.10); }
+  #status { background: rgba(255,255,255,0.05); }
+  #wrap { border: 1px solid rgba(217,164,65,0.5); box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+  .reticle span { border-color: #D9A441; }
+  #qrGuide { border-color: #D9A441; }
+  #faceGuideHint { background: rgba(20,20,20,0.78); color: #F4F1EA; border: 1px solid rgba(217,164,65,0.35); }
+
+  /* Panduan GPS dirender JS dengan warna terang; diselaraskan ke tema gelap tanpa mengubah logikanya. */
+  #gpsHelpCard { background: #1C1C1C !important; border-color: rgba(255,138,128,0.55) !important; }
+  #gpsHelpCard .card-label { color: #FF8A80 !important; }
+  #gpsHelpContent b { color: #F4F1EA; }
+  #gpsHelpContent [style*="#FCEAE8" i] { background: rgba(255,138,128,0.12) !important; border-left-color: #FF8A80 !important; }
+  #gpsHelpContent [style*="#FBF3DC" i] { background: rgba(242,192,99,0.12) !important; border-left-color: #F2C063 !important; }
+  #gpsHelpContent li { margin-bottom: 4px; }
+
+  #pinBadgeError { color: #FF8A80 !important; }
+  footer.hint { color: #B3ADA3; }
 </style>
 </head>
 <body>
 <div class="page">
 
   <div class="brand-row">
-    <img src="logo.png" alt="Logo" class="brand-logo" id="brandLogo" onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='flex';">
-    <div class="brand-logo brand-fallback" id="brandFallback" style="display:none;">FW</div>
+    <img src="logo-bima-light.png" alt="BiMa, Bilal Mitra Aryatama" class="brand-logo" id="brandLogo" onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='flex';">
+    <div class="brand-logo brand-fallback" id="brandFallback" style="display:none;">BM</div>
     <div>
-      <div class="eyebrow">Fusion 4 Engine</div>
+      <div class="eyebrow">PT. BILAL MITRA ARYATAMA</div>
       <h1 class="title">Absensi</h1>
     </div>
   </div>
