@@ -234,6 +234,11 @@
   .att-cap { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: #B3ADA3; }
   .att-cap i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .slip-card { border: 1px solid rgba(217,164,65,0.55); padding: 16px 18px 18px; }
+  .slip-open { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: #1C1C1C; border: 1px solid rgba(217,164,65,0.55); text-decoration: none; color: #F4F1EA; }
+  .slip-open-txt { flex: 1; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+  .slip-open-txt b { font-size: 15px; font-weight: 700; color: #E8B95E; }
+  .slip-open-txt small { font-size: 12px; color: #B3ADA3; }
+  .slip-open-go { width: 20px; height: 20px; stroke: #E8B95E; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .slip-top { display: flex; align-items: center; gap: 12px; }
   .slip-ico { width: 40px; height: 40px; border-radius: 50%; background: rgba(217,164,65,0.14); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .slip-ico svg { width: 20px; height: 20px; stroke: #E8B95E; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -2225,18 +2230,15 @@ async function submitPinInti() {
     const el = document.getElementById('payrollSlipBox');
     if (!el || !data || Array.isArray(data) || !data.report_url) return;
     el.style.display = 'block';
-    el.className = 'slip-card';
-    const thpFormatted = 'Rp ' + Math.round(Number(data.thp || 0)).toLocaleString('id-ID');
+    el.className = '';
+    const bulan = (NAMA_BULAN_ID[data.bulan] || '') + ' ' + (data.tahun || '');
+    // Hanya tombol: nominal Take Home Pay tidak ditampilkan di layar Badge (dilihat di halaman slip).
     el.innerHTML = `
-      <div class="slip-top">
+      <a class="slip-open" href="${data.report_url}" target="_blank" rel="noopener">
         <span class="slip-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg></span>
-        <div>
-          <div class="slip-eyebrow">SLIP GAJI</div>
-          <div class="slip-title">${NAMA_BULAN_ID[data.bulan]} ${data.tahun}</div>
-        </div>
-      </div>
-      <div class="slip-thp"><span>Take Home Pay</span><b>${thpFormatted}</b></div>
-      <a class="slip-btn" href="${data.report_url}" target="_blank" rel="noopener">Lihat Slip Gaji</a>
+        <span class="slip-open-txt"><b>Slip Gaji</b><small>${bulan.trim()}</small></span>
+        <svg class="slip-open-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
     `;
   }
 
