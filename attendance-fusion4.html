@@ -166,6 +166,7 @@
   /* Panduan GPS dirender JS dengan warna terang; diselaraskan ke tema gelap tanpa mengubah logikanya. */
   #gpsHelpCard { background: #1C1C1C !important; border-color: rgba(255,138,128,0.55) !important; }
   #gpsHelpCard .card-label { color: #FF8A80 !important; }
+  .banner-info, .banner-ok, .banner-fail, .banner-warn, #status, #locBanner, #matchInfo, #resultBanner { font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; }
   #gpsHelpContent b { color: #F4F1EA; }
   #gpsHelpContent [style*="#FCEAE8" i] { background: rgba(255,138,128,0.12) !important; border-left-color: #FF8A80 !important; }
   #gpsHelpContent [style*="#FBF3DC" i] { background: rgba(242,192,99,0.12) !important; border-left-color: #F2C063 !important; }
@@ -189,35 +190,35 @@
 
   <div id="entryCard" class="card" style="display:none;">
     <p class="card-label">Absensi</p>
-    <button id="btnStartFaceFirst" class="btn-block btn-accent">📸 Scan Wajah</button>
-    <button id="btnShowQrOption" class="btn-block btn-secondary">📷 Atau Scan QR Code</button>
-    <button id="btnGoPindahLokasi" class="btn-block btn-secondary" style="margin-top:16px; border-top:1px solid var(--border); padding-top:15px;">🚚 Pindah Lokasi (Checkout)</button>
-    <button id="btnCloseToBadgeEntry" class="btn-block btn-secondary" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:15px;">✅ Tutup & Kembali ke Badge</button>
+    <button id="btnStartFaceFirst" class="btn-block btn-accent"><i data-ik="cam"></i>Scan Wajah</button>
+    <button id="btnShowQrOption" class="btn-block btn-secondary"><i data-ik="qr"></i>Atau Scan QR Code</button>
+    <button id="btnGoPindahLokasi" class="btn-block btn-secondary" style="margin-top:16px; border-top:1px solid var(--border); padding-top:15px;"><i data-ik="truck"></i>Pindah Lokasi (Checkout)</button>
+    <button id="btnCloseToBadgeEntry" class="btn-block btn-secondary" style="display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:15px;"><i data-ik="check"></i>Tutup & Kembali ke Badge</button>
   </div>
 
   <div id="metodeCard" class="card" style="display:none;">
     <p class="card-label">Absensi</p>
-    <button id="btnMetodeSidikJari" class="btn-block btn-primary">👆 Sidik Jari</button>
-    <button id="btnMetodeWajah" class="btn-block btn-accent">📸 Scan Wajah</button>
+    <button id="btnMetodeSidikJari" class="btn-block btn-primary">Sidik Jari</button>
+    <button id="btnMetodeWajah" class="btn-block btn-accent"><i data-ik="cam"></i>Scan Wajah</button>
   </div>
 
   <div id="sidikJariCard" class="card" style="display:none; text-align:center;">
-    <div id="sjIkon" style="width:96px; height:96px; margin:4px auto 10px; border-radius:50%; background:var(--danger-bg); display:flex; align-items:center; justify-content:center; font-size:46px;">👆</div>
+    <div id="sjIkon" style="width:96px; height:96px; margin:4px auto 10px; border-radius:50%; background:var(--danger-bg); display:flex; align-items:center; justify-content:center; color:var(--steel);"></div>
     <div id="sjJudul" style="font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:20px; text-transform:uppercase; color:var(--steel);">Tempel jari Anda</div>
     <div id="sjSub" style="font-size:13px; color:var(--text-muted); margin-top:2px;">di sensor HP</div>
     <div id="sjAksiGagal" style="display:none; margin-top:12px;">
-      <button id="btnSjCobaLagi" class="btn-block btn-primary">👆 Coba Lagi</button>
-      <button id="btnSjPakaiWajah" class="btn-block btn-accent">📸 Pakai Scan Wajah</button>
+      <button id="btnSjCobaLagi" class="btn-block btn-primary"><i data-ik="refresh"></i>Coba Lagi</button>
+      <button id="btnSjPakaiWajah" class="btn-block btn-accent"><i data-ik="cam"></i>Pakai Scan Wajah</button>
     </div>
   </div>
 
   <div id="qrCard" class="card" style="display:none;">
     <p class="card-label">Scan QR Badge Anda</p>
-    <button id="btnStartQrScan" class="btn-block btn-primary">📷 Buka Kamera & Scan QR</button>
-    <button id="btnSwitchQrCam" class="btn-block btn-secondary" style="display:none;">🔄 Ganti Kamera</button>
+    <button id="btnStartQrScan" class="btn-block btn-primary"><i data-ik="qr"></i>Buka Kamera & Scan QR</button>
+    <button id="btnSwitchQrCam" class="btn-block btn-secondary" style="display:none;"><i data-ik="refresh"></i>Ganti Kamera</button>
   </div>
 
-  <div id="locBanner" class="banner-info">🔄 Mengunci lokasi GPS...</div>
+  <div id="locBanner" class="banner-info">Mengunci lokasi GPS...</div>
   <div id="matchInfo" class="banner-ok" style="display:none;"></div>
   <div id="resultBanner"></div>
 
@@ -231,9 +232,9 @@
   </div>
 
   <p id="status">Menyiapkan...</p>
-  <button id="btnScanFace" class="btn-block btn-accent" style="display:none;">📸 Scan Wajah</button>
-  <button id="btnSwitchFaceCam" class="btn-block btn-secondary" style="display:none;">🔄 Ganti Kamera</button>
-  <button id="btnFallbackToQr" class="btn-block btn-secondary" style="display:none;">📷 Pakai QR Code Saja</button>
+  <button id="btnScanFace" class="btn-block btn-accent" style="display:none;"><i data-ik="cam"></i>Scan Wajah</button>
+  <button id="btnSwitchFaceCam" class="btn-block btn-secondary" style="display:none;"><i data-ik="refresh"></i>Ganti Kamera</button>
+  <button id="btnFallbackToQr" class="btn-block btn-secondary" style="display:none;"><i data-ik="qr"></i>Pakai QR Code Saja</button>
 
   <div id="passwordCard" class="card" style="display:none;">
     <p class="card-label">Password Otorisasi</p>
@@ -243,21 +244,21 @@
   </div>
 
   <div id="pindahCard" class="card" style="display:none; border-color: var(--steel-light);">
-    <p class="card-label">🚚 Checkin Pindah Lokasi Tersedia</p>
+    <p class="card-label">Checkin Pindah Lokasi Tersedia</p>
     <p id="pindahInfoText" style="margin:0 0 12px; font-size:14px; color:var(--text);"></p>
     <button id="btnPakaiPindah" class="btn-block btn-accent">Ya, Checkin Sekarang</button>
     <button id="btnLewatiPindah" class="btn-block btn-secondary">Tidak, Lanjut Absen Biasa</button>
   </div>
 
   <div id="ijinCard" class="card" style="display:none; border-color: var(--warn);">
-    <p class="card-label">🚪 Ijin Pulang Tersedia</p>
+    <p class="card-label">Ijin Pulang Tersedia</p>
     <p id="ijinAlasanText" style="margin:0 0 12px; font-size:14px; color:var(--text);"></p>
     <button id="btnPakaiIjin" class="btn-block btn-accent">Ya, Pulang Sekarang</button>
     <button id="btnLewatiIjin" class="btn-block btn-secondary">Tidak, Absen Biasa</button>
   </div>
 
   <div id="pinBadgeCard" class="card" style="display:none; border-color: var(--steel-light);">
-    <p class="card-label">🔐 PIN Digital Badge</p>
+    <p class="card-label">PIN Digital Badge</p>
     <p id="pinBadgeInfo" style="margin:0 0 12px; font-size:14px; color:var(--text);"></p>
     <input type="password" id="txtPinBadge" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 digit PIN Badge">
     <p id="pinBadgeError" style="display:none; margin:8px 0 0; font-size:13px; color:var(--fail, #e5484d);"></p>
@@ -272,11 +273,11 @@
   </div>
 
   <div id="gpsHelpCard" class="card" style="display:none; border-color: var(--danger); background: #fff;">
-    <p class="card-label" style="color: var(--danger); font-weight: 700;">🛠️ Cara Mengaktifkan Izin Lokasi / GPS</p>
+    <p class="card-label" style="color: var(--danger); font-weight: 700;">Cara Mengaktifkan Izin Lokasi / GPS</p>
     <div id="gpsHelpContent" style="font-size: 13.5px; line-height: 1.55; color: var(--text);"></div>
   </div>
 
-  <button id="btnRetry" class="btn-block btn-secondary" style="display:none;">🔁 Coba Lagi Setelah Diaktifkan</button>
+  <button id="btnRetry" class="btn-block btn-secondary" style="display:none;"><i data-ik="refresh"></i>Coba Lagi Setelah Diaktifkan</button>
 
   <footer class="hint">Pastikan GPS aktif dan wajah terlihat jelas di kamera.</footer>
 
@@ -396,12 +397,12 @@ function stopGuideLoop() {
 function showBanner(el, text, kind) {
   el.style.display = "block";
   el.className = "banner-" + kind;
-  el.innerText = text;
+  el.innerHTML = f4Teks(text);
 }
 function setStatus(text, kind) {
   statusEl.style.display = "block";
   statusEl.className = kind || "";
-  statusEl.innerText = text;
+  statusEl.innerHTML = f4Teks(text);
 }
 function showRetry() {
   btnRetry.style.display = "block";
@@ -667,7 +668,7 @@ async function tampilkanPanduanGps(errCode) {
 
   if (isWhatsApp) {
     html += `<div style="background:#FCEAE8; border-left:3px solid #D9312E; padding:10px; border-radius:6px; margin-bottom:10px;">
-      <b>⚠️ Anda membuka dari dalam WhatsApp!</b><br>
+      <b>Anda membuka dari dalam WhatsApp!</b><br>
       Browser internal WhatsApp sering memblokir GPS. Ketuk ikon <b>titik tiga (⋮)</b> atau <b>kompas</b> di pojok kanan atas, lalu pilih <b>"Buka di Chrome / Browser / Safari"</b>.
     </div>`;
   }
@@ -675,40 +676,40 @@ async function tampilkanPanduanGps(errCode) {
   if (errCode === 1) {
     if (permState === "granted") {
       html += `<div style="background:#FBF3DC; border-left:3px solid #B8860B; padding:10px; border-radius:6px; margin-bottom:10px;">
-        <b>💡 Izin di Situs Sudah Aktif, tetapi Sistem HP Menolak!</b><br>
+        <b>Izin di Situs Sudah Aktif, tetapi Sistem HP Menolak!</b><br>
         Ini artinya GPS/Lokasi di HP Anda mati, atau aplikasi Browser belum diberi izin Lokasi di Pengaturan HP.
       </div>`;
     } else {
       html += `<div style="background:#FCEAE8; border-left:3px solid #D9312E; padding:10px; border-radius:6px; margin-bottom:10px;">
-        <b>🔒 Akses Lokasi Situs Ini Terkunci / Diblokir di Browser</b><br>
+        <b>Akses Lokasi Situs Ini Terkunci / Diblokir di Browser</b><br>
         Karena sebelumnya pernah tertutup/tertolak, browser tidak memunculkan popup lagi sampai dibuka kuncinya.
       </div>`;
     }
 
     if (isIOS) {
-      html += `<b>📱 Langkah di iPhone (iOS):</b>
+      html += `<b>Langkah di iPhone (iOS):</b>
       <ol style="margin:6px 0 0; padding-left:20px;">
         <li>Buka <b>Settings (Pengaturan HP)</b> ➔ <b>Privacy &amp; Security</b> ➔ <b>Location Services</b> (Pastikan <b>ON</b>).</li>
         <li>Scroll ke bawah, pilih <b>Safari Websites</b> ➔ ubah ke <b>"While Using the App"</b> &amp; aktifkan <b>Precise Location (Lokasi Akurat)</b>.</li>
         <li>Kembali ke Safari, ketuk ikon <b>aA</b> atau ikon di kiri alamat web atas ➔ <b>Website Settings</b> ➔ <b>Location</b> ➔ pilih <b>Allow (Izinkan)</b>.</li>
       </ol>`;
     } else if (isStandalone) {
-      html += `<b>📱 Langkah di Aplikasi Layar Utama (Android):</b>
+      html += `<b>Langkah di Aplikasi Layar Utama (Android):</b>
       <ol style="margin:6px 0 0; padding-left:20px;">
         <li>Keluar ke layar utama HP, <b>tekan &amp; tahan ikon aplikasi BiMa / Fusion4</b> ➔ ketuk <b>Info Aplikasi (ⓘ)</b>.</li>
         <li>Pilih <b>Setelan Situs (Site Settings)</b> atau <b>Izin (Permissions)</b> ➔ <b>Lokasi</b> ➔ pilih <b>Izinkan (Allow)</b>.</li>
         <li>Pastikan juga di <b>Pengaturan HP ➔ Aplikasi ➔ Chrome ➔ Izin ➔ Lokasi</b> dipilih <b>"Izinkan hanya saat aplikasi digunakan"</b> &amp; aktifkan <b>Gunakan lokasi akurat</b>.</li>
       </ol>`;
     } else {
-      html += `<b>📱 Langkah Cepat di HP Android (Chrome):</b>
+      html += `<b>Langkah Cepat di HP Android (Chrome):</b>
       <ol style="margin:6px 0 0; padding-left:20px;">
-        <li>Ketuk <b>ikon Gembok (🔒) atau ikon Pengaturan</b> di sebelah kiri alamat web bagian paling atas layar Chrome.</li>
+        <li>Ketuk <b>ikon Gembok atau ikon Pengaturan</b> di sebelah kiri alamat web bagian paling atas layar Chrome.</li>
         <li>Ketuk menu <b>Izin (Permissions)</b> ➔ <b>Lokasi (Location)</b> ➔ ubah menjadi <b>Izinkan (Allow)</b> atau ketuk <b>Reset Izin</b>.</li>
         <li>Jika masih ditolak, buka <b>Pengaturan HP ➔ Aplikasi ➔ Chrome ➔ Izin ➔ Lokasi</b> ➔ pilih <b>"Izinkan saat aplikasi digunakan"</b> &amp; nyalakan <b>Lokasi Akurat</b>.</li>
       </ol>`;
     }
   } else {
-    html += `<b>📡 Sinyal GPS Tidak Terbaca / Timeout:</b>
+    html += `<b>Sinyal GPS Tidak Terbaca / Timeout:</b>
     <ol style="margin:6px 0 0; padding-left:20px;">
       <li>Pastikan ikon <b>Lokasi / GPS</b> di panel atas HP sudah <b>Aktif (Menyala)</b>.</li>
       <li>Matikan <b>Mode Hemat Daya / Battery Saver</b> (sering mematikan GPS latar belakang).</li>
@@ -852,7 +853,7 @@ async function startOfflineFlow(lat, lng) {
   let info = "📴 MODE OFFLINE · Kelompok: " + activeLocation + " | Jarak: " + loc.distance + "m | Radius: " + loc.radius + "m";
   const selisihMenit = Math.round(Math.abs(profile.clockOffsetMs || 0) / 60000);
   if (selisihMenit >= 5) {
-    info += "\n⚠️ Jam HP selisih ±" + selisihMenit + " menit dari server. Aktifkan jam otomatis di HP supaya absen tidak ditolak.";
+    info += "\nJam HP selisih ±" + selisihMenit + " menit dari server. Aktifkan jam otomatis di HP supaya absen tidak ditolak.";
   }
   showBanner(locBanner, info, "warn");
   startFaceVerification();
@@ -869,7 +870,7 @@ async function queueAbsenOfflineDanTampilkan() {
   const jam = new Date(record.timestampOffline).toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', hour12: false });
   statusEl.style.display = "none";
   showResultCard(
-    `📴 Absen OFFLINE ${escOffline(record.nama)} tercatat jam ${jam} WITA di ${escOffline(activeLocation)}.<br>` +
+    `Absen OFFLINE ${escOffline(record.nama)} tercatat jam ${jam} WITA di ${escOffline(activeLocation)}.<br>` +
     `${jumlahPending} data menunggu sinkron -- otomatis terkirim saat ada sinyal. Slot (Masuk/Istirahat/Pulang) ditentukan server saat sinkron, dan wajib tersinkron di hari yang sama.`,
     "ok"
   );
@@ -908,7 +909,7 @@ function handleLocationResult(result) {
   }
   activeLocation = String(namaLok).trim();
   showBanner(locBanner,
-    "🟢 Kelompok: " + activeLocation + " | Jarak: " + dist + "m | Radius: " + rad + "m",
+    "🟢 " + activeLocation + " · Jarak " + dist + " m · Radius " + rad + " m",
     "ok");
 
   if (qrCodeId) {
@@ -940,6 +941,7 @@ async function tawarkanSidikJariAtauWajah() {
   setStatus("Menyiapkan pilihan absen...", "info");
   if (!(await sidikJariSiapDiHpIni())) { proceedWithQr(); return; }
   setStatus("Pilih cara absen.", "info");
+  document.getElementById('btnMetodeSidikJari').innerHTML = f4Ikon(SJ_ISTILAH.ikonNama) + SJ_ISTILAH.nama;
   sjTerapkanIstilah(document.getElementById('metodeCard'));
   document.getElementById('metodeCard').style.display = "block";
 }
@@ -961,7 +963,8 @@ document.getElementById('btnSjPakaiWajah').onclick = () => {
 function tampilSidikJari(keadaan, judul, sub) {
   const ikon = document.getElementById('sjIkon');
   ikon.style.background = keadaan === "ok" ? "var(--success-bg)" : "var(--danger-bg)";
-  ikon.innerText = keadaan === "fail" ? "❌" : SJ_ISTILAH.ikon;
+  ikon.style.color = keadaan === "ok" ? "var(--success)" : keadaan === "fail" ? "var(--danger)" : "var(--steel)";
+  ikon.innerHTML = f4Ikon(keadaan === "fail" ? "x" : SJ_ISTILAH.ikonNama, 46).replace('margin-right:9px', '');
   document.getElementById('sjJudul').innerText = judul;
   document.getElementById('sjJudul').style.color = keadaan === "ok" ? "var(--success)" : keadaan === "fail" ? "var(--danger)" : "var(--steel)";
   document.getElementById('sjSub').innerText = sub || "";
@@ -993,7 +996,7 @@ async function mulaiSidikJari() {
   faceVerified = true;
   const info = document.getElementById('matchInfo');
   info.style.display = "block";
-  info.innerText = "✅ Terverifikasi " + SJ_ISTILAH.kecil + ": " + (hasil.nama || "") + " (" + qrCodeId + ")" + (hasil.perangkat ? " · " + hasil.perangkat : "");
+  info.innerHTML = f4Teks("✅ Terverifikasi " + SJ_ISTILAH.kecil + ": " + (hasil.nama || "") + " (" + qrCodeId + ")" + (hasil.perangkat ? " · " + hasil.perangkat : ""));
   setTimeout(() => { document.getElementById('sidikJariCard').style.display = "none"; }, 600);
   statusEl.style.display = "";
   checkSpecialFlowsThenProceed();
@@ -1160,7 +1163,7 @@ async function startFaceVerification() {
     await withTimeout(loadFaceModelsWithBackendFix(), 15000, "Timeout memuat model (15 detik). Coba refresh halaman.");
   } catch (e) {
     setStatus("❌ Gagal memuat model wajah: " + e.message +
-      (isOfflineMode ? " -- model wajah belum tersimpan di HP. Buka Digital Badge saat ada sinyal sampai muncul '✅ Siap Offline'." : ""), "fail");
+      (isOfflineMode ? " -- model wajah belum tersimpan di HP. Buka Digital Badge saat ada sinyal sampai muncul 'Siap Offline'." : ""), "fail");
     showRetry();
     return;
   }
@@ -1326,7 +1329,7 @@ btnScanFace.onclick = async () => {
       const namaTampil = currentPerson.nama || currentPerson.NamaPersonnel || currentPerson.namapersonnel || (best && best.nama) || qrCodeId;
       const matchInfoEl = document.getElementById('matchInfo');
       matchInfoEl.style.display = "block";
-      matchInfoEl.innerText = `✅ Terdeteksi: ${namaTampil} (${qrCodeId})`;
+      matchInfoEl.innerHTML = f4Teks(`✅ Terdeteksi: ${namaTampil} (${qrCodeId})`);
 
       checkSpecialFlowsThenProceed();
     } catch (e) {
@@ -1354,7 +1357,7 @@ btnScanFace.onclick = async () => {
   const namaTampil1to1 = currentPerson.nama || currentPerson.NamaPersonnel || currentPerson.namapersonnel || qrCodeId;
   const matchInfoEl1to1 = document.getElementById('matchInfo');
   matchInfoEl1to1.style.display = "block";
-  matchInfoEl1to1.innerText = `✅ Terdeteksi: ${namaTampil1to1} (${qrCodeId})`;
+  matchInfoEl1to1.innerHTML = f4Teks(`✅ Terdeteksi: ${namaTampil1to1} (${qrCodeId})`);
 
   if (isOfflineMode) {
     // Pindah lokasi / ijin / password butuh server -- offline langsung masuk antrian.
@@ -1556,15 +1559,15 @@ function showResultCard(text, kind) {
   const badgeMap = { masuk1:"badge-masuk1", istirahat:"badge-istirahat", masuk2:"badge-masuk2", pulang:"badge-pulang" };
   resultBanner.style.display = "block";
   resultBanner.className = kind === "ok" ? "banner-ok" : "banner-fail";
-  resultBanner.innerHTML = (kind === "ok" ? "✅ " : "❌ ") + text +
-    (kind === "ok" && metodeAbsen === "FINGER" ? "<br>" + SJ_ISTILAH.ikon + " Metode: " + SJ_ISTILAH.nama : "");
+  resultBanner.innerHTML = f4Titik(kind === "ok" ? "ok" : "fail") + String(text).replace(/^(✅|❌)\s*/, "") +
+    (kind === "ok" && metodeAbsen === "FINGER" ? "<br>" + f4Ikon(SJ_ISTILAH.ikonNama, 16) + "Metode: " + SJ_ISTILAH.nama : "");
 
   if (pendingPindahReminder) {
     const reminderEl = document.createElement('div');
     reminderEl.className = "banner-warn";
     reminderEl.style.display = "block";
     reminderEl.style.marginTop = "10px";
-    reminderEl.innerText = pendingPindahReminder;
+    reminderEl.innerHTML = f4Teks(pendingPindahReminder);
     resultBanner.parentNode.insertBefore(reminderEl, resultBanner.nextSibling);
   }
 
@@ -1575,7 +1578,7 @@ function showResultCard(text, kind) {
     // gak perlu balik ke halaman scan attendance lagi -- langsung tutup & balik ke Badge dia.
     // digital-badge.html kebuka lagi tanpa PIN lewat sesi Badge di tab ini (badge_sesi_info);
     // ?QrCodeId= cuma dipakai buat mode offline. Tanpa sesi -> minta PIN.
-    btnDone.innerText = "✅ Tutup & Kembali ke Badge";
+    btnDone.innerHTML = f4Ikon("check") + "Tutup & Kembali ke Badge";
     btnDone.onclick = () => location.href = "digital-badge.html?QrCodeId=" + encodeURIComponent(qrCodeId);
   } else {
     btnDone.innerText = "Selesai";
@@ -1589,7 +1592,7 @@ function showResultCard(text, kind) {
     const btnPindah = document.createElement('button');
     btnPindah.className = "btn-block btn-secondary";
     btnPindah.style.marginTop = "10px";
-    btnPindah.innerText = "🚚 Pindah Lokasi (Checkout)";
+    btnPindah.innerHTML = f4Ikon("truck") + "Pindah Lokasi (Checkout)";
     btnPindah.onclick = () => location.href = "pindah-lokasi.html";
     resultBanner.parentNode.insertBefore(btnPindah, btnDone.nextSibling);
   }
@@ -1697,6 +1700,7 @@ async function scanQRLoop() {
 if (navigator.onLine && fromBadge && qrCodeId && typeof prepareOfflinePack === "function") {
   prepareOfflinePack(qrCodeId).catch(err => console.warn("Paket offline gagal diperbarui:", err.message));
 }
+f4PasangIkon(document);
 initGPS();
 </script>
 
