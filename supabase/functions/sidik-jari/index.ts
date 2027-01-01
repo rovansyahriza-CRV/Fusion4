@@ -10,6 +10,7 @@ const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 2, prepare: false 
 
 const FUNGSI_BOLEH: Record<string, number> = {
   sj_mulai: 4, sj_tantangan_pakai: 2, sj_daftar_simpan: 7, sj_verifikasi_ok: 4, sj_catat_gagal: 3,
+  sj_login_mulai: 2, sj_login_tantangan_pakai: 1, sj_login_ok: 3, sj_login_catat_gagal: 2,
 };
 
 async function db(nama: string, args: unknown[]) {

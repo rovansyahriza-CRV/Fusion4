@@ -353,6 +353,7 @@
   </script>
 
   <div class="btn-ganti" id="btnGantiPin">Ganti PIN / Bukan Anda?</div>
+  <a href="javascript:void(0)" id="btnLihatPin" style="display:block; text-align:center; margin:0 16px 10px; font-size:13px; color:var(--text-muted); text-decoration:none;">🔢 Lihat PIN saya</a>
   <a href="change-password.html" id="linkGantiPassword" target="_blank" style="display:block; text-align:center; margin:0 16px 16px; font-size:13px; color:var(--text-muted); text-decoration:none;">🔑 Ganti Password Absen</a>
   <div class="footer-copyright">© PT. Bilal Mitra Aryatama</div>
 </div>
@@ -361,7 +362,12 @@
   <div id="pinModal">
     <div class="pin-icon">🔒</div>
     <h3>Verifikasi PIN</h3>
-    <p>Masukkan PIN Anda untuk menampilkan badge.</p>
+    <p id="pinModalKet">Masukkan PIN Anda untuk menampilkan badge.</p>
+    <div id="sjLoginBox" style="display:none; margin-bottom:18px;">
+      <button type="button" id="btnSjLogin" style="width:100%; padding:14px; border:none; border-radius:12px; background:var(--orange); color:#fff; font-size:15px; font-weight:700; cursor:pointer;">👆 Buka dengan Sidik Jari</button>
+      <div id="sjLoginMsg" style="display:none; margin-top:8px; font-size:12px; line-height:1.5; color:#C0392B;"></div>
+      <div style="margin-top:14px; font-size:12px; line-height:1.5; color:var(--text-muted);">Bukan HP Anda / HP pinjaman? Ketik <b>PIN Anda sendiri</b> di bawah.</div>
+    </div>
     <div class="pin-wrapper" id="pinWrapper">
       <input 
         type="tel" 
@@ -387,6 +393,15 @@
   </div>
 </div>
 
+<div id="lihatPinOverlay" style="display:none; position:fixed; inset:0; background:rgba(61,61,61,0.55); align-items:center; justify-content:center; z-index:110; padding:20px;">
+  <div style="background:#fff; border-radius:18px; padding:24px 20px; width:100%; max-width:320px; box-sizing:border-box; text-align:center;">
+    <div style="font-size:28px; margin-bottom:6px;">🔢</div>
+    <h3 style="margin:0 0 6px; font-size:17px; color:var(--charcoal);">PIN Anda</h3>
+    <div id="lihatPinIsi" style="font-family:monospace; font-size:34px; font-weight:700; letter-spacing:6px; color:var(--charcoal); margin:10px 0 6px;">------</div>
+    <div id="lihatPinKet" style="font-size:12px; line-height:1.5; color:var(--text-muted);">Jangan dibagikan ke siapa pun. Akan tertutup otomatis.</div>
+    <button type="button" id="lihatPinTutup" style="margin-top:16px; width:100%; padding:12px; border:none; border-radius:12px; background:var(--charcoal); color:#fff; font-size:14px; font-weight:600; cursor:pointer;">Tutup</button>
+  </div>
+</div>
 <style>#sjBtnLanjut:disabled { opacity: 0.45; cursor: default; }</style>
 <div id="sidikJariOverlay" style="display:none; position:fixed; inset:0; background:rgba(61,61,61,0.55); align-items:center; justify-content:center; z-index:100; padding:20px;">
   <div style="background:#fff; border-radius:18px; padding:24px 20px; width:100%; max-width:340px; box-sizing:border-box; text-align:center;">
@@ -825,6 +840,7 @@ function renderBadgeOffline(profile) {
     document.getElementById('pdSayaWrap'),
     document.getElementById('ttdSayaWrap'),
     document.getElementById('approvalWrap'),
+    document.getElementById('btnLihatPin'),
     document.getElementById('attendanceStatusBox'),
     document.getElementById('payrollSlipBox')
   ].forEach(el => { if (el) el.style.display = "none"; });
@@ -1020,6 +1036,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.warn('Cek sesi Badge gagal:', e.message);
       }
     }
+    siapkanLoginSidikJari(true);
   }
 });
 
@@ -1097,6 +1114,97 @@ function badgeBrowserDalamApp() {
 setTimeout(() => {
   if (realPinInput) realPinInput.focus();
 }, 200);
+
+// ============ LOGIN BADGE PAKAI SIDIK JARI / FACE ID ============
+// Muncul di layar PIN hanya kalau HP ini punya sidik jari aktif. PIN selalu tetap bisa dipakai
+// (HP pinjaman, HP belum aktif, sidik jari gagal).
+let sjLoginSedangJalan = false;
+function sjLoginLabel() { return SJ_ISTILAH.ikon + ' Buka dengan ' + SJ_ISTILAH.nama; }
+
+async function siapkanLoginSidikJari(otomatis) {
+  const box = document.getElementById('sjLoginBox');
+  if (!box) return;
+  box.style.display = 'none';
+  if (isBadgeOffline() || typeof sjDidukung !== 'function' || typeof sjLogin !== 'function') return;
+  if (!(await sjDidukung())) return;
+  await badgeDeviceSiap;
+  try {
+    const { data, error } = await supabaseClient.rpc('badge_sidik_jari_aktif', { p_device: badgeDeviceId() });
+    if (error || !data || !data.aktif) return;
+  } catch (e) { return; }
+  const btn = document.getElementById('btnSjLogin');
+  btn.innerText = sjLoginLabel();
+  btn.onclick = () => jalankanLoginSidikJari(false);
+  document.getElementById('sjLoginMsg').style.display = 'none';
+  box.style.display = 'block';
+  if (realPinInput) realPinInput.blur(); // jangan munculkan keyboard dulu
+  // iPhone minta ketukan dulu sebelum Face ID; Android/laptop boleh langsung.
+  if (otomatis && !/iPhone|iPad|iPod/.test(navigator.userAgent || '')) jalankanLoginSidikJari(true);
+}
+
+async function jalankanLoginSidikJari(otomatis) {
+  if (sjLoginSedangJalan) return;
+  sjLoginSedangJalan = true;
+  const box = document.getElementById('sjLoginBox');
+  const btn = document.getElementById('btnSjLogin');
+  const msg = document.getElementById('sjLoginMsg');
+  btn.disabled = true;
+  btn.innerText = SJ_ISTILAH.menunggu;
+  msg.style.display = 'none';
+  let hasil;
+  try {
+    hasil = await sjLogin(badgeDeviceId());
+  } catch (e) {
+    hasil = { status: 'ERROR', message: e.message };
+  }
+  sjLoginSedangJalan = false;
+  btn.disabled = false;
+  btn.innerText = sjLoginLabel();
+  if (hasil && hasil.status === 'OK' && hasil.token) {
+    badgeTokenSet(hasil.token);
+    await tampilkanBadge(hasil, null);
+    return;
+  }
+  if (hasil && hasil.status === 'BELUM_AKTIF') {
+    box.style.display = 'none';
+    if (realPinInput) realPinInput.focus();
+    return;
+  }
+  if (otomatis && hasil && hasil.status === 'BATAL') return; // dibatalkan sendiri: tombol tetap ada
+  msg.innerText = sjTeks((hasil && hasil.message) || 'Gagal. Coba lagi atau masuk pakai PIN.');
+  msg.style.display = 'block';
+}
+
+// "Lihat PIN saya": hanya setelah masuk (sesi Badge). Tertutup otomatis 15 detik.
+(function () {
+  let timer = null;
+  const ov = document.getElementById('lihatPinOverlay');
+  const isi = document.getElementById('lihatPinIsi');
+  const tutup = () => { clearTimeout(timer); isi.innerText = '------'; ov.style.display = 'none'; };
+  document.getElementById('lihatPinTutup').onclick = tutup;
+  document.getElementById('btnLihatPin').onclick = async () => {
+    const token = badgeTokenGet();
+    const ket = document.getElementById('lihatPinKet');
+    ket.innerText = 'Memuat...';
+    isi.innerText = '------';
+    ov.style.display = 'flex';
+    let r = null;
+    try {
+      if (!token) throw new Error('Masuk dulu lewat Badge (butuh internet).');
+      const { data, error } = await supabaseClient.rpc('badge_lihat_pin', { p_token: token });
+      if (error) throw error;
+      r = data;
+    } catch (e) { r = { status: 'ERROR', message: e.message }; }
+    if (r && r.status === 'OK') {
+      isi.innerText = r.pin;
+      ket.innerText = 'Jangan dibagikan ke siapa pun. Tertutup otomatis dalam 15 detik.';
+      clearTimeout(timer);
+      timer = setTimeout(tutup, 15000);
+    } else {
+      ket.innerText = (r && r.message) || 'Gagal memuat PIN.';
+    }
+  };
+})();
 
 // ============ SIDIK JARI ============
 // Baris status di kartu (di bawah "Siap Offline") + popup daftar. Disembunyikan kalau HP
@@ -1457,6 +1565,7 @@ async function submitPinInti() {
       if (pageContent) pageContent.style.display = "none";
       if (pinOverlay) pinOverlay.style.display = "flex";
       clearPinBoxes();
+      siapkanLoginSidikJari(false);
     };
   }
 
