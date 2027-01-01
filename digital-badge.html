@@ -1227,7 +1227,9 @@ async function refreshSidikJariLine() {
       } else {
         teks = '👆 HP / browser ini belum siap sidik jari / Face ID. Pastikan kunci layar dan sidik jari / Face ID sudah aktif di Pengaturan HP, lalu muat ulang Badge. Kalau sudah, buka dari Safari / Chrome.';
       }
-      line.innerHTML = teks;
+      let kode = '';
+      try { kode = await sjDiagnosa(); } catch (e) {}
+      line.innerHTML = teks + (kode ? '<div style="margin-top:4px; font-size:10px; opacity:0.6; word-break:break-word;">Kode: ' + kode + '</div>' : '');
       line.style.display = 'block';
     }
     return;

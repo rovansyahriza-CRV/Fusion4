@@ -50,6 +50,20 @@ async function sjDidukung() {
   } catch (e) { return false; }
 }
 
+// Kode diagnosa singkat: kenapa sidik jari / Face ID dianggap tidak didukung (buat ditunjukkan ke admin).
+async function sjDiagnosa() {
+  const o = [];
+  o.push('lib=' + (typeof SimpleWebAuthnBrowser !== 'undefined' ? 'ok' : 'tidak'));
+  o.push('PKC=' + (window.PublicKeyCredential ? 'ada' : 'tidak'));
+  try {
+    o.push('UVPAA=' + (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable
+      ? await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() : 'tidak-ada'));
+  } catch (e) { o.push('UVPAA=error:' + ((e && e.name) || '?')); }
+  o.push('aman=' + (window.isSecureContext ? 'ya' : 'tidak'));
+  o.push('mode=' + sjNamaBrowser());
+  return o.join(' | ');
+}
+
 // Nama HP buat ditampilkan (mis. "SM-A155F" / "iPhone"). Cuma label, bukan pengaman.
 async function sjNamaPerangkat() {
   try {
