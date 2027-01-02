@@ -1154,13 +1154,28 @@ async function submitPasswordAdmin() {
 
 let karyawanState = { rows: [] };
 
+// PIN diambil satu per satu dari server (perlu PIC DK / HR / ALL), lalu disembunyikan lagi setelah 15 detik.
+async function lihatPinKaryawan(id, btn) {
+  btn.disabled = true;
+  try {
+    const { data, error } = await fusionAdminRpc('lihat_pin_karyawan', { p_id: id });
+    if (error) throw error;
+    if (!data || data.status !== 'OK') throw new Error((data && data.message) || 'PIN tidak tersedia.');
+    btn.textContent = data.pin;
+    setTimeout(() => { btn.textContent = 'Lihat'; btn.disabled = false; }, 15000);
+  } catch (err) {
+    btn.disabled = false;
+    showToast('Gagal melihat PIN: ' + err.message, 'error');
+  }
+}
+
 async function loadKaryawanPage() {
   const tbody = document.getElementById('karyawanTableBody');
   if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#777;">Memuat data...</td></tr>';
   populateKaryawanDivisiOptions();
 
   try {
-    const { data, error } = await supabaseClient.rpc('list_karyawan_all');
+    const { data, error } = await fusionAdminRpc('list_karyawan_all');
     if (error) throw error;
     karyawanState.rows = data || [];
     populateKaryawanFilters();
@@ -1451,7 +1466,7 @@ function renderKaryawanTable() {
       <tr>
         <td><strong>${escapeHtml(r.namapersonnel)}</strong></td>
         <td>${escapeHtml(r.qrcodeid) || '-'}</td>
-        <td>${escapeHtml(String(r.digitalpin ?? '')) || '-'}</td>
+        <td style="white-space:nowrap;"><button type="button" class="btn-logout-card" style="padding:4px 10px; font-size:12px;" onclick="lihatPinKaryawan(${r.id}, this)">Lihat</button></td>
         <td>${escapeHtml(r.type) || '-'}</td>
         <td>${escapeHtml(r.kualifikasi) || '-'}</td>
         <td style="position:relative; min-width:170px;">
@@ -2847,7 +2862,7 @@ async function openModalBuatPengajuan() {
         }));
       } else {
         // Fallback ke RPC list_karyawan_all
-        const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('list_karyawan_all');
+        const { data: rpcData, error: rpcErr } = await fusionAdminRpc('list_karyawan_all');
         if (rpcErr) throw rpcErr;
         karyawanList = (rpcData || []).map(k => ({
           id: k.id,
@@ -4773,7 +4788,7 @@ async function loadKompensasiPage() {
     renderKbBpjsTable();
 
     if (!karyawanState.rows || karyawanState.rows.length === 0) {
-      const { data: karData } = await supabaseClient.rpc('list_karyawan_all');
+      const { data: karData } = await fusionAdminRpc('list_karyawan_all');
       karyawanState.rows = karData || [];
     }
     if (!kontrakState.rows || kontrakState.rows.length === 0) {
