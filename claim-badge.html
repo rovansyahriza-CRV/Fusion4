@@ -378,7 +378,14 @@
       <div id="verifiedRole" style="font-size: 12px; color: var(--muted);">-</div>
     </div>
 
-    <h3 style="font-size: 15px; margin-bottom: 12px;">Lengkapi Foto Profil</h3>
+    <h3 style="font-size: 15px; margin-bottom: 8px;">PIN Digital Badge</h3>
+    <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 10px;">PIN dikirim ke email kamu yang sudah terdaftar di HR.</p>
+    <button type="button" id="btnKirimPin" class="btn-secondary" onclick="kirimPinKeEmail()">
+      <span>📧 Kirim PIN ke Email Saya</span>
+    </button>
+    <div id="statusPin" class="status-msg"></div>
+
+    <h3 style="font-size: 15px; margin: 18px 0 12px;">Lengkapi Foto Profil</h3>
 
     <div class="form-group">
       <label>Upload Foto Profil Formal <span style="color:red;">*</span></label>
@@ -391,11 +398,6 @@
           <div style="font-size: 11.5px; color: var(--muted);">Format JPG/PNG (Maks 5MB)</div>
         </div>
       </div>
-    </div>
-
-    <div class="form-group">
-      <label for="inputEmail">Alamat Email (Opsional)</label>
-      <input type="email" id="inputEmail" class="form-control" placeholder="nama.karyawan@gmail.com (opsional)">
     </div>
 
     <div id="statusStep2" class="status-msg"></div>
@@ -425,10 +427,6 @@
       </div>
       <div id="badgeCardQrId" style="font-size: 11px; font-family: monospace; color: #BBB;">-</div>
 
-      <div class="pin-display">
-        <span style="font-size: 12px;">PIN Keamanan:</span>
-        <span id="badgeCardPin" class="pin-code">------</span>
-      </div>
     </div>
 
     <!-- ACTION BUTTONS -->
@@ -631,9 +629,6 @@
       document.getElementById('verifiedName').textContent = matchedPerson.NamaPersonnel;
       document.getElementById('verifiedRole').textContent = (matchedPerson.Kualifikasi || 'Karyawan') + (matchedPerson.Departemen ? ` • ${matchedPerson.Departemen}` : '');
       
-      if (matchedPerson.Email) {
-        document.getElementById('inputEmail').value = matchedPerson.Email;
-      }
       if (matchedPerson.FotoURL) {
         document.getElementById('photoPreview').src = matchedPerson.FotoURL;
         document.getElementById('photoPreview').style.display = 'block';
@@ -645,6 +640,29 @@
       btn.disabled = false;
       faceOval.classList.remove('scanning');
     }
+  }
+
+  // PIN dikirim server ke email terdaftar; halaman ini tidak pernah menerima PIN.
+  async function kirimPinKeEmail() {
+    const btn = document.getElementById('btnKirimPin');
+    const el = document.getElementById('statusPin');
+    const tampil = (msg, type) => { el.textContent = msg; el.className = 'status-msg ' + type; el.style.display = 'block'; };
+    btn.disabled = true;
+    tampil('Mengirim PIN...', 'info');
+    let berhasil = false;
+    try {
+      const res = await fetch(SUPABASE_URL + '/functions/v1/kirim-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+        body: JSON.stringify({ qrCodeId: matchedPerson.QrCodeId })
+      });
+      const hasil = await res.json();
+      berhasil = hasil.status === 'OK';
+      tampil(hasil.message || 'PIN gagal dikirim. Coba lagi nanti.', berhasil ? 'success' : 'error');
+    } catch (e) {
+      tampil('Gagal menghubungi server. Cek internet lalu coba lagi.', 'error');
+    }
+    if (!berhasil) btn.disabled = false;
   }
 
   function handlePhotoSelect(e) {
@@ -665,8 +683,6 @@
   }
 
   async function submitClaimData() {
-    const email = document.getElementById('inputEmail').value.trim();
-
     const btn = document.getElementById('btnSubmitData');
     btn.disabled = true;
     btn.textContent = 'Menyimpan & Mengunggah Foto...';
@@ -710,20 +726,6 @@
         }
       }
 
-      // 3. Update data Email ke tabel karyawanTbl & paswordTbl (jika diisi)
-      if (email) {
-        await supabaseClient
-          .from('karyawanTbl')
-          .update({ Email: email })
-          .eq('Id', matchedPerson.Id);
-
-        await supabaseClient
-          .from('paswordTbl')
-          .update({ EmailAddress: email })
-          .eq('Id', matchedPerson.Id);
-
-        matchedPerson.Email = email;
-      }
       if (fotoUrl) matchedPerson.FotoURL = fotoUrl;
       if (fotoFileId) matchedPerson.FotoFileID = fotoFileId;
 
@@ -749,7 +751,6 @@
     document.getElementById('badgeCardRole').textContent = matchedPerson.Kualifikasi || 'Karyawan';
     document.getElementById('badgeCardDept').textContent = matchedPerson.Departemen ? `${matchedPerson.Departemen} / ${matchedPerson.Divisi || '-'}` : 'PT BIMA';
     document.getElementById('badgeCardQrId').textContent = matchedPerson.QrCodeId || '-';
-    document.getElementById('badgeCardPin').textContent = 'Minta ke HR';
 
     function formatDriveDirectUrl(url) {
       if (!url) return '';
