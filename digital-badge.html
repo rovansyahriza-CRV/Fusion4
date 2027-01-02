@@ -2377,7 +2377,7 @@ async function submitPinInti() {
         Promise.resolve(null), // daftar PO dibaca langsung di bawah (tag APO); RPC lama dicabut di S4
         safeRpc('get_today_attendance_status', { p_qrcode: qrId }),
         safeRpc('get_delivery_trigger_by_qrcode', { p_qrcode: qrId }),
-        safeRpc('get_payroll_slip_by_qrcode', { p_qrcode: qrId }),
+        safeRpc('get_payroll_slip_saya', { p_token: badgeTokenGet() }),
         safeRpc('get_pending_gangguan_by_qrcode', { p_qrcode: qrId }),
         safeRpc('get_pending_ttd', { p_token: badgeTokenGet() })
       ]);
