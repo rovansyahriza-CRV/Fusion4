@@ -2077,7 +2077,7 @@ async function loadKontrakPage() {
   if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#777;">Memuat data...</td></tr>';
 
   try {
-    const { data, error } = await supabaseClient.rpc('list_kontrak_karyawan_full');
+    const { data, error } = await fusionAdminRpc('list_kontrak_karyawan_full');
     if (error) throw error;
     kontrakState.rows = data || [];
     renderKontrakTable();
@@ -2307,7 +2307,7 @@ async function deleteKontrak(id) {
   if (!confirm(`Yakin mau hapus kontrak "${row ? row.namakaryawan : id}"? Tindakan ini tidak bisa dibatalkan.`)) return;
 
   try {
-    const { error } = await supabaseClient.rpc('delete_kontrak_karyawan', { p_id: id });
+    const { error } = await fusionAdminRpc('delete_kontrak_karyawan', { p_id: id });
     if (error) throw error;
     showToast('Kontrak berhasil dihapus.', 'success');
     if (document.getElementById('kontrakEditId')?.value == id) resetKontrakForm();
@@ -2385,7 +2385,7 @@ async function submitKontrak() {
     }
 
     if (editId) {
-      const { error } = await supabaseClient.rpc('update_kontrak_karyawan', {
+      const { error } = await fusionAdminRpc('update_kontrak_karyawan', {
         p_id: parseInt(editId, 10), p_karyawanid: parseInt(karyawanId, 10), p_jeniskontrak: jenis,
         p_nomorkontrak: nomor, p_tanggalmulai: mulai, p_tanggalberakhir: berakhir,
         p_gajipokok: gaji, p_filekontrakurl: fileUrl, p_filekontrakfileid: fileId,
@@ -2399,7 +2399,7 @@ async function submitKontrak() {
       if (error) throw error;
       showToast('Kontrak berhasil diperbarui.', 'success');
     } else {
-      const { error } = await supabaseClient.rpc('create_kontrak_karyawan', {
+      const { error } = await fusionAdminRpc('create_kontrak_karyawan', {
         p_karyawanid: parseInt(karyawanId, 10), p_jeniskontrak: jenis,
         p_nomorkontrak: nomor, p_tanggalmulai: mulai, p_tanggalberakhir: berakhir,
         p_gajipokok: gaji, p_filekontrakurl: fileUrl, p_filekontrakfileid: fileId,
@@ -4777,7 +4777,7 @@ async function loadKompensasiPage() {
       karyawanState.rows = karData || [];
     }
     if (!kontrakState.rows || kontrakState.rows.length === 0) {
-      const { data: kontrakData } = await supabaseClient.rpc('list_kontrak_karyawan_full');
+      const { data: kontrakData } = await fusionAdminRpc('list_kontrak_karyawan_full');
       kontrakState.rows = kontrakData || [];
     }
     const { data: polaData } = await supabaseClient.rpc('list_pola_kerja');
