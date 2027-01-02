@@ -597,7 +597,7 @@
       const normalizedQrCodeId = String(bestMatch.qrCodeId || '').trim();
       const { data: karData, error: karErr } = await supabaseClient
         .from('karyawanTbl')
-        .select('*')
+        .select('Id, NamaPersonnel, QrCodeId, Kualifikasi, Departemen, Divisi, Type, FotoURL, FotoFileID')
         .ilike('QrCodeId', normalizedQrCodeId)
         .maybeSingle();
 
@@ -749,7 +749,7 @@
     document.getElementById('badgeCardRole').textContent = matchedPerson.Kualifikasi || 'Karyawan';
     document.getElementById('badgeCardDept').textContent = matchedPerson.Departemen ? `${matchedPerson.Departemen} / ${matchedPerson.Divisi || '-'}` : 'PT BIMA';
     document.getElementById('badgeCardQrId').textContent = matchedPerson.QrCodeId || '-';
-    document.getElementById('badgeCardPin').textContent = String(matchedPerson.DigitalPin || matchedPerson.DigitalPIN || '123456').padStart(6, '0');
+    document.getElementById('badgeCardPin').textContent = 'Minta ke HR';
 
     function formatDriveDirectUrl(url) {
       if (!url) return '';
