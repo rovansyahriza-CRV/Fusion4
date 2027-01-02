@@ -1154,6 +1154,60 @@ async function submitPasswordAdmin() {
 
 let karyawanState = { rows: [] };
 
+// Email karyawan: diajukan lewat Klaim Badge, disetujui / diisi oleh PIC DK / HR / ALL.
+async function loadEmailUsulan() {
+  const card = document.getElementById('emailUsulanCard');
+  const body = document.getElementById('emailUsulanBody');
+  if (!card || !body) return;
+  const { data, error } = await fusionAdminRpc('list_email_usulan', {});
+  const rows = error || !Array.isArray(data) ? [] : data;
+  if (error) console.warn('Pengajuan email:', error.message);
+  card.style.display = rows.length ? '' : 'none';
+  document.getElementById('emailUsulanCount').textContent = `${rows.length} Menunggu`;
+  body.innerHTML = rows.map(r => {
+    const catatan = [
+      r.bersaing ? 'Ada lebih dari satu email diajukan untuk karyawan ini' : '',
+      r.dipakai ? `Email ini sudah dipakai ${r.dipakai}` : ''
+    ].filter(Boolean).map(t => `<div style="color:#b45309; font-size:11.5px; margin-top:3px;">⚠️ ${escapeHtml(t)}</div>`).join('');
+    return `
+      <tr>
+        <td><strong>${escapeHtml(r.nama || '')}</strong><div style="font-size:11.5px; color:#777;">${escapeHtml(r.qrcodeid || '')}</div></td>
+        <td>${escapeHtml(r.email || '')}${catatan}</td>
+        <td>${new Date(r.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="putuskanEmailUsulan(${Number(r.id)}, true, this)">Setujui</button>
+          <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="putuskanEmailUsulan(${Number(r.id)}, false, this)">Tolak</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function putuskanEmailUsulan(id, setuju, btn) {
+  const tombol = btn.parentElement.querySelectorAll('button');
+  tombol.forEach(b => { b.disabled = true; });
+  const { data, error } = await fusionAdminRpc('putuskan_email_usulan', { p_id: id, p_setuju: setuju });
+  const ok = !error && data && data.status === 'SUCCESS';
+  showToast(error ? 'Gagal: ' + error.message : ((data && data.message) || 'Gagal memproses pengajuan.'), ok ? 'success' : 'error');
+  if (ok) loadEmailUsulan(); else tombol.forEach(b => { b.disabled = false; });
+}
+
+let karyawanEmailAwal = null; // null = belum termuat, jadi email tidak ikut disimpan
+async function muatEmailKaryawan(id) {
+  const wrap = document.getElementById('karyawanEmailEditWrap');
+  const input = document.getElementById('karyawanEmailEdit');
+  if (!wrap || !input) return;
+  karyawanEmailAwal = null;
+  input.value = '';
+  input.disabled = true;
+  wrap.style.display = '';
+  const { data, error } = await fusionAdminRpc('get_email_karyawan', { p_id: id });
+  if (Number(document.getElementById('karyawanEditId')?.value) !== Number(id)) return; // sudah pindah ke karyawan lain
+  if (error) { showToast('Email gagal dimuat: ' + error.message, 'error'); return; }
+  karyawanEmailAwal = (data && data.email) || '';
+  input.value = karyawanEmailAwal;
+  input.disabled = false;
+}
+
 // PIN diambil satu per satu dari server (perlu PIC DK / HR / ALL), lalu disembunyikan lagi setelah 15 detik.
 async function lihatPinKaryawan(id, btn) {
   btn.disabled = true;
@@ -1182,6 +1236,7 @@ async function loadKaryawanPage() {
     renderKaryawanTable();
     setupKaryawanAuthorizedBySearch();
     setupKaryawanTypeSearch();
+    loadEmailUsulan();
   } catch (err) {
     if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:red;">Gagal memuat data: ${err.message}</td></tr>`;
   }
@@ -1636,6 +1691,7 @@ function editKaryawan(id) {
   document.getElementById('karyawanFormTitle').textContent = `✏️ Edit Karyawan: ${row.namapersonnel || ''}`;
   document.getElementById('karyawanEditId').value = row.id;
   document.getElementById('karyawanNama').value = row.namapersonnel || '';
+  muatEmailKaryawan(row.id);
 
   populateKaryawanDivisiOptions();
   const divSelect = document.getElementById('karyawanDivisi');
@@ -1759,6 +1815,9 @@ function resetKaryawanForm() {
   if (hintEl) hintEl.style.display = 'none';
   const emailWrap = document.getElementById('karyawanEmailWrap');
   if (emailWrap) emailWrap.style.display = 'none';
+  const emailEditWrap = document.getElementById('karyawanEmailEditWrap');
+  if (emailEditWrap) emailEditWrap.style.display = 'none';
+  karyawanEmailAwal = null;
 
   populateKaryawanDivisiOptions();
   const deptSelect = document.getElementById('karyawanDepartemen');
@@ -1873,6 +1932,14 @@ async function submitKaryawanBaru() {
           applySidebarAccess();
         }
         showToast(hasil.message || 'Data karyawan berhasil diupdate.', 'success');
+        const emailEdit = (document.getElementById('karyawanEmailEdit')?.value || '').trim();
+        if (karyawanEmailAwal !== null && emailEdit !== karyawanEmailAwal) {
+          const { data: hasilEmail, error: errEmail } = await fusionAdminRpc('set_email_karyawan', { p_id: parseInt(editId, 10), p_email: emailEdit });
+          if (errEmail || !hasilEmail || hasilEmail.status !== 'SUCCESS') {
+            showToast('Data lain tersimpan, tapi email belum: ' + ((errEmail && errEmail.message) || (hasilEmail && hasilEmail.message) || 'coba lagi.'), 'error');
+            return;
+          }
+        }
         if (isCustomKualifikasi && kualifikasi && divisi && departemen) {
           await syncCustomKualifikasiToMasterGaji(divisi, departemen, kualifikasi);
         }

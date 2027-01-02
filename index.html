@@ -379,6 +379,22 @@
         <p>Tambah karyawan baru sekaligus setup akun login-nya (password, PIN, Author, PIC). Digital PIN buat Badge di-generate otomatis. Field detail lain (KTP, alamat, dll) bisa dilengkapi belakangan.</p>
       </div>
 
+      <div class="card table-card" id="emailUsulanCard" style="display:none;">
+        <div class="card-header space-between">
+          <div>
+            <h3>📧 Pengajuan Email</h3>
+            <p class="card-subtitle">Pastikan langsung ke karyawannya sebelum menyetujui. PIN Badge akan dikirim ke alamat ini.</p>
+          </div>
+          <span class="badge-count" id="emailUsulanCount">0</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Nama</th><th>Email yang diajukan</th><th>Waktu</th><th style="text-align:center;">Aksi</th></tr></thead>
+            <tbody id="emailUsulanBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card table-card">
         <div class="card-header space-between">
           <div>
@@ -443,6 +459,10 @@
             <label for="karyawanNama">Nama Personnel</label>
             <input type="text" id="karyawanNama" placeholder="Nama lengkap karyawan" oninput="cekDuplikatNamaKaryawan()">
             <div id="karyawanNamaHint" style="font-size:11px; margin-top:4px; display:none;"></div>
+          </div>
+          <div class="input-group" id="karyawanEmailEditWrap" style="display:none;">
+            <label for="karyawanEmailEdit">Email (tujuan kirim PIN Badge)</label>
+            <input type="email" id="karyawanEmailEdit" placeholder="nama@email.com">
           </div>
           <div class="input-group karyawan-create-only" id="karyawanEmailWrap" style="display:none;">
             <label for="karyawanEmail">Email (buat kirim link Digital Badge &amp; PIN otomatis)</label>
