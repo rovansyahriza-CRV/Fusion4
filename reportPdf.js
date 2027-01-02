@@ -761,7 +761,7 @@ async function refreshRequestReportPdf(refno, forcedStatus = null) {
     try {
       const { data: empList } = await supabaseClient
         .from('karyawanTbl')
-        .select('*');
+        .select('Id, NamaPersonnel, Kualifikasi, QrCodeId');
       if (empList) {
         empList.forEach(e => {
           const empObj = {
