@@ -1191,6 +1191,77 @@ async function putuskanEmailUsulan(id, setuju, btn) {
   if (ok) loadEmailUsulan(); else tombol.forEach(b => { b.disabled = false; });
 }
 
+// Ganti PIN Badge: massal bertahap (akun ALL + password ulang) dan per orang (PIC DK / HR / ALL).
+let resetPinStatus = null, resetPinMode = null;
+async function loadResetPinStatus() {
+  const card = document.getElementById('resetPinCard');
+  if (!card) return;
+  const { data, error } = await fusionAdminRpc('status_reset_pin', {});
+  if (error) console.warn('Status ganti PIN:', error.message);
+  resetPinStatus = error ? null : data;
+  const s = resetPinStatus;
+  if (!s || !s.boleh_massal || (s.siap === 0 && s.belum_siap === 0)) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  document.getElementById('resetPinProgres').textContent = `${s.sudah} dari ${s.total} sudah diganti`;
+  document.getElementById('resetPinRingkasan').innerHTML =
+    `<div>✅ <strong>${s.siap} orang siap</strong>: sidik jari aktif atau punya email sendiri, jadi bisa mengambil PIN baru tanpa HR.</div>
+     <div>⚠️ <strong>${s.belum_siap} orang belum siap</strong>: PIN barunya harus diberikan HR.</div>`;
+  document.getElementById('resetPinDetail').style.display = s.belum_siap ? '' : 'none';
+  document.getElementById('resetPinDaftar').innerHTML = (s.daftar || []).map(r =>
+    `<div>${escapeHtml(r.nama || '')} <span style="color:#777;">(${escapeHtml(r.qrcodeid || '-')}) · ${r.email === 'BERSAMA' ? 'email dipakai bersama' : 'email kosong'}</span></div>`).join('');
+  const siap = document.getElementById('btnResetSiap'), sisa = document.getElementById('btnResetSisa');
+  siap.textContent = `Ganti PIN ${s.siap} orang yang siap`;
+  siap.style.display = s.siap ? '' : 'none';
+  sisa.textContent = `Ganti PIN semua ${s.siap + s.belum_siap} orang`;
+  sisa.style.display = s.belum_siap ? '' : 'none';
+}
+
+function bukaResetPin(mode) {
+  if (!resetPinStatus) return;
+  resetPinMode = mode;
+  const n = mode === 'SIAP' ? resetPinStatus.siap : resetPinStatus.siap + resetPinStatus.belum_siap;
+  document.getElementById('resetPinTanya').innerHTML =
+    `PIN <strong>${n} karyawan</strong> akan diganti sekarang dan <strong>tidak bisa dikembalikan</strong>. Mereka perlu PIN baru untuk masuk Badge, kecuali yang sidik jarinya sudah aktif.` +
+    (mode === 'SISA' && resetPinStatus.belum_siap ? `<br><br>⚠️ ${resetPinStatus.belum_siap} orang di antaranya belum siap dan harus dibantu HR.` : '');
+  document.getElementById('resetPinKetik').value = '';
+  document.getElementById('resetPinPassword').value = '';
+  cekFormResetPin();
+  document.getElementById('modalResetPin').style.display = 'flex';
+}
+function tutupResetPin() {
+  document.getElementById('resetPinPassword').value = '';
+  document.getElementById('modalResetPin').style.display = 'none';
+}
+function cekFormResetPin() {
+  document.getElementById('btnResetPinJalan').disabled =
+    document.getElementById('resetPinKetik').value.trim().toUpperCase() !== 'GANTI PIN' || !document.getElementById('resetPinPassword').value;
+}
+async function jalankanResetPin() {
+  const btn = document.getElementById('btnResetPinJalan');
+  if (btn.disabled || !resetPinStatus) return;
+  btn.disabled = true;
+  btn.textContent = 'Mengganti...';
+  const n = resetPinMode === 'SIAP' ? resetPinStatus.siap : resetPinStatus.siap + resetPinStatus.belum_siap;
+  const { data, error } = await fusionAdminRpc('reset_pin_massal', { p_mode: resetPinMode, p_jumlah: n, p_password: document.getElementById('resetPinPassword').value });
+  btn.textContent = 'Ganti PIN';
+  const ok = !error && data && data.status === 'SUCCESS';
+  showToast(error ? 'Gagal: ' + error.message : ((data && data.message) || 'Gagal mengganti PIN.'), ok ? 'success' : 'error');
+  if (ok || (data && data.status === 'BERUBAH')) { tutupResetPin(); loadResetPinStatus(); return; }
+  document.getElementById('resetPinPassword').value = '';
+  cekFormResetPin();
+}
+async function resetPinKaryawan(id, btn) {
+  const row = (karyawanState.rows || []).find(r => r.id === id);
+  const nama = row ? row.namapersonnel : 'karyawan ini';
+  if (!confirm(`Ganti PIN ${nama}?\n\nPIN lama langsung tidak berlaku. PIN baru bisa dilihat lewat tombol Lihat.`)) return;
+  btn.disabled = true;
+  const { data, error } = await fusionAdminRpc('reset_pin_karyawan', { p_id: id });
+  btn.disabled = false;
+  const ok = !error && data && data.status === 'SUCCESS';
+  showToast(error ? 'Gagal: ' + error.message : `${nama}: ${(data && data.message) || 'PIN gagal diganti.'}`, ok ? 'success' : 'error');
+  if (ok) loadResetPinStatus();
+}
+
 let karyawanEmailAwal = null; // null = belum termuat, jadi email tidak ikut disimpan
 async function muatEmailKaryawan(id) {
   const wrap = document.getElementById('karyawanEmailEditWrap');
@@ -1237,6 +1308,7 @@ async function loadKaryawanPage() {
     setupKaryawanAuthorizedBySearch();
     setupKaryawanTypeSearch();
     loadEmailUsulan();
+    loadResetPinStatus();
   } catch (err) {
     if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:red;">Gagal memuat data: ${err.message}</td></tr>`;
   }
@@ -1521,7 +1593,8 @@ function renderKaryawanTable() {
       <tr>
         <td><strong>${escapeHtml(r.namapersonnel)}</strong></td>
         <td>${escapeHtml(r.qrcodeid) || '-'}</td>
-        <td style="white-space:nowrap;"><button type="button" class="btn-logout-card" style="padding:4px 10px; font-size:12px;" onclick="lihatPinKaryawan(${r.id}, this)">Lihat</button></td>
+        <td style="white-space:nowrap;"><button type="button" class="btn-logout-card" style="padding:4px 10px; font-size:12px;" onclick="lihatPinKaryawan(${r.id}, this)">Lihat</button>
+          <button type="button" class="btn-secondary" title="Ganti PIN" style="width:auto; margin:0 0 0 4px; padding:4px 10px; font-size:12px;" onclick="resetPinKaryawan(${r.id}, this)">Ganti</button></td>
         <td>${escapeHtml(r.type) || '-'}</td>
         <td>${escapeHtml(r.kualifikasi) || '-'}</td>
         <td style="position:relative; min-width:170px;">

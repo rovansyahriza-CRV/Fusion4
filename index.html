@@ -379,6 +379,27 @@
         <p>Tambah karyawan baru sekaligus setup akun login-nya (password, PIN, Author, PIC). Digital PIN buat Badge di-generate otomatis. Field detail lain (KTP, alamat, dll) bisa dilengkapi belakangan.</p>
       </div>
 
+      <div class="card" id="resetPinCard" style="display:none;">
+        <div class="card-header space-between">
+          <div>
+            <h3>🔐 Ganti PIN Badge</h3>
+            <p class="card-subtitle">PIN lama langsung tidak berlaku. Sidik jari dan Face ID yang sudah aktif tetap bisa dipakai.</p>
+          </div>
+          <span class="badge-count" id="resetPinProgres">-</span>
+        </div>
+        <div style="padding:14px 4px 4px;">
+          <div id="resetPinRingkasan" style="font-size:13.5px; line-height:1.7;"></div>
+          <details id="resetPinDetail" style="margin:8px 0 12px; font-size:13px;">
+            <summary style="cursor:pointer; color:#b45309; font-weight:600;">Lihat yang belum siap</summary>
+            <div id="resetPinDaftar" style="margin-top:8px; line-height:1.8;"></div>
+          </details>
+          <div id="resetPinTombol" style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" id="btnResetSiap" class="btn-primary" style="width:auto; margin:0;" onclick="bukaResetPin('SIAP')">-</button>
+            <button type="button" id="btnResetSisa" class="btn-secondary" style="width:auto; margin:0;" onclick="bukaResetPin('SISA')">-</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card table-card" id="emailUsulanCard" style="display:none;">
         <div class="card-header space-between">
           <div>
@@ -1539,6 +1560,27 @@
   </main>
 
   <!-- Modal Detail & Approval Employee Request -->
+  <div id="modalResetPin" class="modal-overlay" style="display: none;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header"><h3>🔐 Ganti PIN massal</h3></div>
+      <div style="padding:16px 20px 20px;">
+        <p id="resetPinTanya" style="font-size:14px; line-height:1.6; margin:0 0 14px;"></p>
+        <div class="input-group" style="margin-bottom:12px;">
+          <label for="resetPinKetik">Ketik <strong>GANTI PIN</strong> untuk melanjutkan</label>
+          <input type="text" id="resetPinKetik" autocomplete="off" oninput="cekFormResetPin()">
+        </div>
+        <div class="input-group" style="margin-bottom:16px;">
+          <label for="resetPinPassword">Password Fusion4 kamu</label>
+          <input type="password" id="resetPinPassword" autocomplete="off" oninput="cekFormResetPin()">
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn-secondary" style="width:auto; margin:0;" onclick="tutupResetPin()">Batal</button>
+          <button type="button" id="btnResetPinJalan" class="btn-primary" style="width:auto; margin:0;" onclick="jalankanResetPin()" disabled>Ganti PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modalEmpReqDetail" class="modal-overlay" style="display: none;">
     <div class="modal-card" style="max-width: 640px; max-height: 90vh; overflow-y: auto;">
       <div class="modal-header">
