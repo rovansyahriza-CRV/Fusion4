@@ -1204,11 +1204,11 @@ async function loadResetPinStatus() {
   card.style.display = '';
   document.getElementById('resetPinProgres').textContent = `${s.sudah} dari ${s.total} sudah diganti`;
   document.getElementById('resetPinRingkasan').innerHTML =
-    `<div>✅ <strong>${s.siap} orang siap</strong>: sidik jari aktif atau punya email sendiri, jadi bisa mengambil PIN baru tanpa HR.</div>
+    `<div>✅ <strong>${s.siap} orang siap</strong>: sidik jari aktif, atau wajah dan email sendiri sudah terdaftar. Bisa mengambil PIN baru tanpa HR.</div>
      <div>⚠️ <strong>${s.belum_siap} orang belum siap</strong>: PIN barunya harus diberikan HR.</div>`;
   document.getElementById('resetPinDetail').style.display = s.belum_siap ? '' : 'none';
   document.getElementById('resetPinDaftar').innerHTML = (s.daftar || []).map(r =>
-    `<div>${escapeHtml(r.nama || '')} <span style="color:#777;">(${escapeHtml(r.qrcodeid || '-')}) · ${r.email === 'BERSAMA' ? 'email dipakai bersama' : 'email kosong'}</span></div>`).join('');
+    `<div>${escapeHtml(r.nama || '')} <span style="color:#777;">(${escapeHtml(r.qrcodeid || '-')}) · ${({ BERSAMA: 'email dipakai bersama', TANPA_WAJAH: 'wajah belum terdaftar' })[r.email] || 'email kosong'}</span></div>`).join('');
   const siap = document.getElementById('btnResetSiap'), sisa = document.getElementById('btnResetSisa');
   siap.textContent = `Ganti PIN ${s.siap} orang yang siap`;
   siap.style.display = s.siap ? '' : 'none';
