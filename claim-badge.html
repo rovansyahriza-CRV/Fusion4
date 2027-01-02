@@ -384,6 +384,12 @@
       <span>📧 Kirim PIN ke Email Saya</span>
     </button>
     <div id="statusPin" class="status-msg"></div>
+    <div id="usulEmailWrap" class="form-group" style="display:none; margin-top:12px;">
+      <label for="inputUsulEmail">Daftarkan email kamu</label>
+      <input type="email" id="inputUsulEmail" class="form-control" placeholder="nama@gmail.com" autocomplete="email">
+      <div style="font-size:11.5px; color:var(--muted); margin:6px 0 8px;">Email aktif setelah disetujui HR.</div>
+      <button type="button" id="btnUsulEmail" class="btn-secondary" onclick="ajukanEmail()"><span>Ajukan Email ke HR</span></button>
+    </div>
 
     <h3 style="font-size: 15px; margin: 18px 0 12px;">Lengkapi Foto Profil</h3>
 
@@ -658,11 +664,36 @@
       });
       const hasil = await res.json();
       berhasil = hasil.status === 'OK';
-      tampil(hasil.message || 'PIN gagal dikirim. Coba lagi nanti.', berhasil ? 'success' : 'error');
+      if (hasil.status === 'TANPA_EMAIL') {
+        document.getElementById('usulEmailWrap').style.display = 'block';
+        tampil('Email kamu belum terdaftar. Isi di bawah ini, lalu tunggu persetujuan HR.', 'info');
+      } else {
+        tampil(hasil.message || 'PIN gagal dikirim. Coba lagi nanti.', berhasil ? 'success' : 'error');
+      }
     } catch (e) {
       tampil('Gagal menghubungi server. Cek internet lalu coba lagi.', 'error');
     }
     if (!berhasil) btn.disabled = false;
+  }
+
+  // Email baru hanya berupa pengajuan: dipakai untuk kirim PIN setelah disetujui HR.
+  async function ajukanEmail() {
+    const btn = document.getElementById('btnUsulEmail');
+    const el = document.getElementById('statusPin');
+    const tampil = (msg, type) => { el.textContent = msg; el.className = 'status-msg ' + type; el.style.display = 'block'; };
+    const email = document.getElementById('inputUsulEmail').value.trim();
+    if (!email) { tampil('Isi alamat email dulu.', 'error'); return; }
+    btn.disabled = true;
+    try {
+      const { data, error } = await supabaseClient.rpc('usul_email_karyawan', { p_qrcode: matchedPerson.QrCodeId, p_email: email });
+      if (error) throw error;
+      const ok = data && data.status === 'OK';
+      tampil((data && data.message) || 'Pengajuan gagal. Coba lagi.', ok ? 'success' : 'error');
+      if (ok) document.getElementById('usulEmailWrap').style.display = 'none';
+    } catch (e) {
+      tampil('Pengajuan gagal dikirim. Cek internet lalu coba lagi.', 'error');
+    }
+    btn.disabled = false;
   }
 
   function handlePhotoSelect(e) {
