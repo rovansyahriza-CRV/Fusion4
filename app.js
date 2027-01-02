@@ -1175,8 +1175,8 @@ async function loadEmailUsulan() {
         <td>${escapeHtml(r.email || '')}${catatan}</td>
         <td>${new Date(r.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
         <td style="text-align:center; white-space:nowrap;">
-          <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="putuskanEmailUsulan(${Number(r.id)}, true, this)">Setujui</button>
-          <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:12px;" onclick="putuskanEmailUsulan(${Number(r.id)}, false, this)">Tolak</button>
+          <button type="button" class="btn-primary" style="width:auto; display:inline-block; margin:0; padding:6px 12px; font-size:12px;" onclick="putuskanEmailUsulan(${Number(r.id)}, true, this)">Setujui</button>
+          <button type="button" class="btn-secondary" style="width:auto; display:inline-block; margin:0; padding:6px 12px; font-size:12px;" onclick="putuskanEmailUsulan(${Number(r.id)}, false, this)">Tolak</button>
         </td>
       </tr>`;
   }).join('');
