@@ -2068,7 +2068,7 @@ async function loadKontrakPage() {
 
   if (!kbState.gaji || kbState.gaji.length === 0) {
     try {
-      const { data: gajiData } = await supabaseClient.rpc('list_master_gaji');
+      const { data: gajiData } = await fusionAdminRpc('list_master_gaji');
       kbState.gaji = gajiData || [];
     } catch (e) { console.warn('Gagal preload Master Gaji untuk sinkron Kontrak:', e); }
   }
@@ -4745,7 +4745,7 @@ let kbState = { gaji: [], pesangon: [], ptkp: [], pph: [], bpjs: [], ter: [] };
 async function loadKompensasiPage() {
   try {
     const [gajiRes, pesangonRes, ptkpRes, pphRes, bpjsRes, terRes] = await Promise.all([
-      supabaseClient.rpc('list_master_gaji'),
+      fusionAdminRpc('list_master_gaji'),
       supabaseClient.rpc('list_aturan_pesangon'),
       supabaseClient.rpc('list_ptkp'),
       supabaseClient.rpc('list_tarif_pph'),
@@ -5122,7 +5122,7 @@ async function simpanSemuaKbGaji() {
     const getVal = (cls) => parseRupiahInput(tr.querySelector('.' + cls));
     const catatan = tr.querySelector('.kb-catatan').value.trim() || null;
     try {
-      const { data, error } = await supabaseClient.rpc('update_master_gaji', {
+      const { data, error } = await fusionAdminRpc('update_master_gaji', {
         p_id: Number(id),
         p_range_gaji_min: getVal('kb-gaji-min'),
         p_range_gaji_max: getVal('kb-gaji-max'),
@@ -5342,7 +5342,7 @@ async function simpanSemuaKbPola() {
 
 async function syncCustomKualifikasiToMasterGaji(divisi, departemen, kualifikasi) {
   try {
-    const { data, error } = await supabaseClient.rpc('add_master_gaji', {
+    const { data, error } = await fusionAdminRpc('add_master_gaji', {
       p_divisi: divisi,
       p_departemen: departemen,
       p_kualifikasi: kualifikasi
@@ -5494,9 +5494,8 @@ async function jalankanProsesPayroll() {
 
   showToast('Memproses payroll, mohon tunggu...', 'info');
   try {
-    const namaProcessor = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.nama : 'Admin';
-    const { data, error } = await supabaseClient.rpc('proses_payroll_bulanan', {
-      p_bulan: bulan, p_tahun: tahun, p_processed_by: namaProcessor
+    const { data, error } = await fusionAdminRpc('proses_payroll_bulanan', {
+      p_bulan: bulan, p_tahun: tahun
     });
     if (error) throw error;
     if (data && data.status === 'SUCCESS') {
@@ -5523,7 +5522,7 @@ async function muatHasilPayroll() {
   if (financeLabelEl) financeLabelEl.textContent = periodeText;
 
   try {
-    const { data, error } = await supabaseClient.rpc('list_payroll_bulanan', { p_bulan: bulan, p_tahun: tahun });
+    const { data, error } = await fusionAdminRpc('list_payroll_bulanan', { p_bulan: bulan, p_tahun: tahun });
     if (error) throw error;
     payrollHasilState = data || [];
     renderPayrollHasilTable();
@@ -5676,7 +5675,7 @@ async function renderPayrollRiwayat() {
   const tbody = document.getElementById('prosesRiwayatBody');
   if (!tbody) return;
   try {
-    const { data, error } = await supabaseClient.rpc('list_payroll_periode_tersimpan');
+    const { data, error } = await fusionAdminRpc('list_payroll_periode_tersimpan');
     if (error) throw error;
     if (!data || data.length === 0) {
       tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#8a94a3; padding:12px;">Belum ada periode yang diproses.</td></tr>';
@@ -6183,7 +6182,9 @@ async function generateSlipPdf(payrollId) {
     const uploaded = await uploadToDrive('reports', `SLIP_${(row.NamaKaryawan || 'karyawan').replace(/\s+/g, '_')}_${row.Bulan}_${row.Tahun}.pdf`, 'application/pdf', pdfBlob);
     const reportUrl = uploaded.fileId ? `https://drive.google.com/file/d/${uploaded.fileId}/view` : (uploaded.viewUrl || uploaded.directUrl);
 
-    await supabaseClient.rpc('update_payroll_report_url', { p_id: payrollId, p_report_url: reportUrl, p_report_fileid: uploaded.fileId });
+    const { data: simpanSlip, error: simpanSlipError } = await fusionAdminRpc('update_payroll_report_url', { p_id: payrollId, p_report_url: reportUrl, p_report_fileid: uploaded.fileId });
+    if (simpanSlipError) throw simpanSlipError;
+    if (simpanSlip && simpanSlip.status === 'ERROR') throw new Error(simpanSlip.message);
     showToast(`Slip gaji ${row.NamaKaryawan} berhasil dibuat.`, 'success');
     await muatHasilPayroll();
   } catch (e) {
